@@ -1,0 +1,2441 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>고속버스 타이쿤 - Express Bus Tycoon</title>
+
+  <!-- SEO & Social Preview (Open Graph / Twitter Card) -->
+  <meta name="description" content="국토부 인가 운임제, 4개 권역 노선, AI 경쟁사와의 배차·M&A 경쟁까지 담은 한국 고속버스 운수사 경영 시뮬레이션 웹게임" />
+  <meta name="keywords" content="고속버스 타이쿤, 버스 경영 게임, 시뮬레이션, 웹게임, Express Bus Tycoon" />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#3182F6" />
+
+  <!-- GitHub Pages 배포 후 아래 주석 처리된 og:url 및 og:image를 실제 주소로 활성화해 주세요. -->
+  <!-- <meta property="og:url" content="https://YOUR_ID.github.io/YOUR_REPO/" /> -->
+  <!-- <meta property="og:image" content="https://YOUR_ID.github.io/YOUR_REPO/og-image.png" /> -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ko_KR" />
+  <meta property="og:site_name" content="고속버스 타이쿤" />
+  <meta property="og:title" content="고속버스 타이쿤 - Express Bus Tycoon" />
+  <meta property="og:description" content="노선 배차부터 차량 등급 관리, AI 경쟁사 M&A까지! 나만의 한국 고속버스 운수사를 키워보세요." />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="고속버스 타이쿤 - Express Bus Tycoon" />
+  <meta name="twitter:description" content="노선 배차부터 차량 등급 관리, AI 경쟁사 M&A까지! 나만의 한국 고속버스 운수사를 키워보세요." />
+
+  <!-- Inline Percent-Encoded SVG Favicon (외부 이미지 없이 즉시 표시) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233182F6'/%3E%3Crect x='13' y='12' width='38' height='36' rx='8' fill='%23FFFFFF'/%3E%3Crect x='17' y='17' width='30' height='15' rx='4' fill='%23191F28'/%3E%3Crect x='19' y='36' width='7' height='5' rx='2' fill='%23FFB800'/%3E%3Crect x='38' y='36' width='7' height='5' rx='2' fill='%23FFB800'/%3E%3Crect x='28' y='37' width='8' height='3' rx='1.5' fill='%238B95A1'/%3E%3Crect x='18' y='48' width='8' height='5' rx='2' fill='%23191F28'/%3E%3Crect x='38' y='48' width='8' height='5' rx='2' fill='%23191F28'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233182F6'/%3E%3Crect x='13' y='12' width='38' height='36' rx='8' fill='%23FFFFFF'/%3E%3Crect x='17' y='17' width='30' height='15' rx='4' fill='%23191F28'/%3E%3Crect x='19' y='36' width='7' height='5' rx='2' fill='%23FFB800'/%3E%3Crect x='38' y='36' width='7' height='5' rx='2' fill='%23FFB800'/%3E%3Crect x='28' y='37' width='8' height='3' rx='1.5' fill='%238B95A1'/%3E%3Crect x='18' y='48' width='8' height='5' rx='2' fill='%23191F28'/%3E%3Crect x='38' y='48' width='8' height='5' rx='2' fill='%23191F28'/%3E%3C/svg%3E" />
+
+  <!-- Mobile Web App Tags -->
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="고속버스 타이쿤" />
+  <meta name="format-detection" content="telephone=no" />
+
+  <style>
+    :root {
+      --bg: #F2F4F6;
+      --card: #FFFFFF;
+      --navy: #191F28;
+      --ice: #E8F3FF;
+      --blue: #3182F6;
+      --blue-dark: #1B64DA;
+      --red: #F04452;
+      --red-bg: #FFF0F1;
+      --green: #00B074;
+      --green-bg: #E6F8F1;
+      --amber: #F59E0B;
+      --amber-bg: #FFF8E6;
+      --text-1: #191F28;
+      --text-2: #4E5968;
+      --text-3: #8B95A1;
+      --line: #E5E8EB;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text-1);
+      line-height: 1.45;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+      overflow-x: hidden;
+      overscroll-behavior-y: contain;
+    }
+
+    button, a, select, input, textarea {
+      touch-action: manipulation;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .wrap {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 12px 14px 20px;
+    }
+
+    /* Loading fallback */
+    .loading-box {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 36px 20px;
+      text-align: center;
+      margin: 40px auto;
+      max-width: 420px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
+    }
+
+    /* Sticky Top Header */
+    .top-bar {
+      position: sticky;
+      top: calc(8px + env(safe-area-inset-top));
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+      border: 1px solid rgba(25, 31, 40, 0.05);
+    }
+
+    .top-row-1 {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-btn {
+      background: none;
+      border: none;
+      text-align: left;
+      cursor: pointer;
+      padding: 2px 0;
+    }
+
+    .brand-title {
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--text-1);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--text-3);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .next-btn {
+      background: var(--blue);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(49, 130, 246, 0.25);
+      transition: background 0.15s;
+    }
+
+    .next-btn:hover:not(:disabled) {
+      background: var(--blue-dark);
+    }
+
+    .next-btn:disabled {
+      background: #B0B8C1;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .help-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1.5px solid var(--line);
+      background: #F9FAFB;
+      color: var(--text-2);
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+      flex-shrink: 0;
+    }
+
+    .help-btn:hover {
+      background: var(--ice);
+      color: var(--blue);
+      border-color: #BFDBFE;
+    }
+
+    .help-section {
+      background: #F9FAFB;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 13px;
+    }
+
+    .help-section h4 {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-1);
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .help-section p,
+    .help-section li {
+      font-size: 12.2px;
+      color: var(--text-2);
+      line-height: 1.52;
+    }
+
+    .help-section ul {
+      padding-left: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .top-kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+    }
+
+    .kpi-cell {
+      background: #F9FAFB;
+      border-radius: 10px;
+      padding: 6px 8px;
+      text-align: center;
+    }
+
+    .kpi-l {
+      font-size: 10.5px;
+      color: var(--text-3);
+      font-weight: 600;
+    }
+
+    .kpi-v {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-1);
+      font-variant-numeric: tabular-nums;
+      margin-top: 1px;
+    }
+
+    /* Stack & Cards */
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+      border: 1px solid rgba(25, 31, 40, 0.04);
+    }
+
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 2px 4px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sec-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--text-1);
+    }
+
+    .sec-sub {
+      font-size: 12px;
+      color: var(--text-3);
+      font-weight: 600;
+    }
+
+    /* Dark Navy Summary Card */
+    .navy-card {
+      background: var(--navy);
+      color: #FFFFFF;
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 8px 24px rgba(25, 31, 40, 0.16);
+    }
+
+    .navy-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 13.5px;
+      color: #D1D6DB;
+      font-weight: 700;
+    }
+
+    .rec-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 0;
+      font-size: 13px;
+    }
+
+    .rec-row .rl { color: #B0B8C1; }
+    .rec-row .rv { color: #FFB800; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .rec-div { height: 1px; background: rgba(255, 255, 255, 0.12); margin: 10px 0; }
+    .rec-tot { display: flex; justify-content: space-between; align-items: center; }
+    .rec-tot .tl { font-size: 15px; font-weight: 800; }
+    .rec-tot .tv { font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+    /* Issue / Alert Boxes */
+    .ice-card {
+      background: var(--ice);
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ev-item strong { display: block; font-size: 13.5px; font-weight: 800; color: #191F28; }
+    .ev-item p { font-size: 12.5px; color: #333D4B; margin-top: 1px; }
+
+    .warn-box {
+      background: var(--red-bg);
+      border: 1px solid #FFD6D9;
+      color: #D92D20;
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+
+    .warn-box strong { display: block; font-size: 13.5px; margin-bottom: 2px; }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .b-seo { background: #E8F3FF; color: #1B64DA; }
+    .b-cen { background: #E6F8F1; color: #008A5B; }
+    .b-dse { background: #FFF4E5; color: #C96A00; }
+    .b-met { background: #F3E8FF; color: #7E22CE; }
+    .b-gray { background: #F2F4F6; color: #4E5968; }
+    .b-red { background: #FFF0F1; color: #E11D48; }
+    .b-blue { background: #3182F6; color: #FFFFFF; }
+
+    /* Filter Chips */
+    .chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+
+    .chip {
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--text-2);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.15s;
+    }
+
+    .chip.active {
+      background: var(--navy);
+      color: #FFFFFF;
+      border-color: var(--navy);
+    }
+
+    /* Grids & Buttons */
+    .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: 0.15s;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-blue { background: var(--blue); color: #FFFFFF; }
+    .btn-blue:hover:not(:disabled) { background: var(--blue-dark); }
+    .btn-soft { background: #E8F3FF; color: var(--blue); }
+    .btn-soft:hover:not(:disabled) { background: #D5E8FF; }
+    .btn-gray { background: #F2F4F6; color: var(--text-2); }
+    .btn-danger { background: var(--red); color: #FFFFFF; }
+    .btn-danger-ghost { background: #FFF0F1; color: var(--red); padding: 6px 10px; font-size: 12px; border-radius: 9px; }
+
+    .sel, .txt-inp {
+      width: 100%;
+      border: 1.5px solid var(--line);
+      background: #F9FAFB;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-1);
+      outline: none;
+    }
+    .sel:focus, .txt-inp:focus {
+      border-color: var(--blue);
+      background: #FFFFFF;
+    }
+
+    /* Route Card */
+    .rt-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .rt-name { font-size: 15.5px; font-weight: 800; margin-top: 5px; }
+    .rt-meta { font-size: 11.5px; color: var(--text-3); margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .fare-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #F9FAFB;
+      border-radius: 12px;
+      padding: 8px;
+      margin-top: 10px;
+      text-align: center;
+    }
+    .fare-strip span { display: block; color: var(--text-3); font-size: 10.5px; }
+    .fare-strip strong { color: var(--text-1); font-weight: 800; font-size: 12px; font-variant-numeric: tabular-nums; }
+
+    .ms-bar { height: 7px; background: #E5E8EB; border-radius: 999px; overflow: hidden; display: flex; margin-top: 6px; }
+    .ms-seg { height: 100%; }
+
+    .pnl-box {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .pnl-plus { background: #F0F7FF; color: #1B64DA; }
+    .pnl-minus { background: #FFF1F2; color: #E11D48; }
+    .pnl-idle { background: #F8FAFC; color: #64748B; }
+
+    .prog { height: 6px; background: #E5E8EB; border-radius: 999px; overflow: hidden; margin: 5px 0 8px; }
+    .prog-fill { height: 100%; border-radius: 999px; }
+
+    .spec { background: #F9FAFB; border-radius: 14px; padding: 10px 8px; margin: 10px 0; text-align: center; }
+    .spec-l { font-size: 10.5px; color: var(--text-3); }
+    .spec-v { font-size: 12.5px; font-weight: 800; color: var(--text-1); margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+    .office-box {
+      background: #F9FAFB;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .office-box.owned {
+      background: #F0F7FF;
+      border-color: #BFDBFE;
+    }
+
+    .rank-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 10px;
+      border-radius: 13px;
+      cursor: pointer;
+      gap: 8px;
+      border-bottom: 1px solid #F2F4F6;
+    }
+    .rank-row:last-child { border-bottom: none; }
+    .rank-row:hover { background: #F9FAFB; }
+    .rank-row.me { background: #F0F7FF; }
+
+    .chart-wrap {
+      width: 100%;
+      height: 200px;
+      position: relative;
+      margin-top: 8px;
+    }
+    .chart-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .caption {
+      font-size: 12px;
+      color: #6B7684;
+      line-height: 1.5;
+      padding: 2px 6px;
+    }
+
+    /* Bottom Navigation Dock */
+    .bottom-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid rgba(0, 0, 0, 0.08);
+      z-index: 35;
+      padding: 6px calc(10px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));
+    }
+
+    .nav-tabs {
+      max-width: 680px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+    }
+
+    .nav-btn {
+      position: relative;
+      border: none;
+      background: transparent;
+      padding: 7px 2px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-3);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .nav-btn .ni { font-size: 16px; line-height: 1; }
+    .nav-btn.active { color: var(--blue); background: #F0F7FF; }
+
+    .dot-alert {
+      position: absolute;
+      top: 5px;
+      right: 20%;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--red);
+    }
+
+    /* Modals */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.56);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      padding: calc(14px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
+    }
+    .modal-bg.open { display: flex; }
+
+    .modal-sheet {
+      background: #FFFFFF;
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      max-height: 90dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 22px;
+      padding: 20px 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.24);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .close-x {
+      border: none;
+      background: #F2F4F6;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text-2);
+      flex-shrink: 0;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: calc(16px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(25, 31, 40, 0.94);
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      z-index: 95;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      max-width: 92vw;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 640px) {
+      input, select, textarea, .sel, .txt-inp {
+        font-size: 16px !important;
+      }
+      .btn, .chip, .nav-btn, .next-btn {
+        min-height: 40px;
+      }
+      .help-btn {
+        width: 40px;
+        height: 40px;
+      }
+      .top-kpis {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .pnl-box {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .g3 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div id="app">
+    <div class="loading-box">
+      <div style="font-size: 32px; margin-bottom: 10px;">🚌</div>
+      <div style="font-size: 17px; font-weight: 800; color: #191F28;">고속버스 타이쿤을 불러오는 중...</div>
+      <div style="font-size: 13px; color: #8B95A1; margin-top: 6px;">잠시만 기다려 주세요.</div>
+    </div>
+  </div>
+
+  <!-- Welcome Modal -->
+  <div id="welcomeModal" class="modal-bg" aria-modal="true" role="dialog">
+    <div class="modal-sheet">
+      <div style="text-align: center; padding: 4px 0 14px;">
+        <span class="badge b-seo" style="font-size: 11.5px; padding: 4px 10px;">1년차 1월 · 신규 여객운송면허 인가</span>
+        <h2 style="font-size: 22px; font-weight: 800; margin-top: 10px;">환영합니다! 🚌</h2>
+        <p style="font-size: 13px; color: #4E5968; margin-top: 6px; line-height: 1.5;">
+          대한민국 전국 고속버스 시장에 첫발을 내딛으셨습니다.<br />
+          출범할 운수회사의 사명을 먼저 정해주세요!
+        </p>
+      </div>
+      <div style="background: #F9FAFB; border-radius: 14px; padding: 14px; margin-bottom: 14px;">
+        <label for="welcomeNameInput" style="display: block; font-size: 12.5px; font-weight: 800; color: #333D4B; margin-bottom: 6px;">
+          운수사 사명 (최대 16자)
+        </label>
+        <input type="text" id="welcomeNameInput" class="txt-inp" maxlength="16" placeholder="한국고속" />
+        <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px;">
+          <button type="button" class="chip" onclick="window.EBT.pickPreset('한국고속')">한국고속</button>
+          <button type="button" class="chip" onclick="window.EBT.pickPreset('대한고속')">대한고속</button>
+          <button type="button" class="chip" onclick="window.EBT.pickPreset('태극운수')">태극운수</button>
+          <button type="button" class="chip" onclick="window.EBT.pickPreset('청룡고속')">청룡고속</button>
+          <button type="button" class="chip" onclick="window.EBT.pickPreset('아리랑고속')">아리랑고속</button>
+        </div>
+      </div>
+      <div class="g3 spec" style="margin: 0 0 14px;">
+        <div><div class="spec-l">초기 자금</div><div class="spec-v" style="color: #3182F6;">65.0억</div></div>
+        <div><div class="spec-l">초기 기단</div><div class="spec-v">5대 (우등3·일반2)</div></div>
+        <div><div class="spec-l">M&amp;A 기준</div><div class="spec-v">자금 10.0억 이하</div></div>
+      </div>
+      <button type="button" class="btn btn-blue" style="width: 100%; padding: 13px; font-size: 15px;" onclick="window.EBT.confirmWelcome()">
+        운수사 설립하고 시작하기
+      </button>
+      <p style="font-size: 11.5px; color: #8B95A1; text-align: center; margin-top: 8px;">
+        설립 후에도 [내 회사 ⓘ] 메뉴에서 첫 1회는 무료로 사명을 바꿀 수 있어요.
+      </p>
+    </div>
+  </div>
+
+  <!-- General Detail Modal -->
+  <div id="detailModal" class="modal-bg" aria-modal="true" role="dialog" onclick="if(event.target===this) window.EBT.closeModal('detailModal')">
+    <div class="modal-sheet" id="detailModalBody"></div>
+  </div>
+
+  <!-- Reverse M&A Modal -->
+  <div id="incomingMaModal" class="modal-bg" aria-modal="true" role="dialog">
+    <div class="modal-sheet" id="incomingMaBody"></div>
+  </div>
+
+  <!-- Help Modal -->
+  <div id="helpModal" class="modal-bg" aria-modal="true" role="dialog" aria-labelledby="helpModalTitle" onclick="if(event.target===this) window.EBT.closeModal('helpModal')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div>
+          <span class="badge b-seo">가이드</span>
+          <h3 id="helpModalTitle" style="font-size: 19px; font-weight: 800; margin-top: 4px;">고속버스 타이쿤 도움말</h3>
+        </div>
+        <button type="button" class="close-x" aria-label="도움말 닫기" onclick="window.EBT.closeModal('helpModal')">✕</button>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <div class="help-section">
+          <h4>🚀 기본 진행</h4>
+          <p><strong>[도입]</strong> 탭에서 차량을 구매·리스(차고지 입고) → <strong>[관리]</strong> 탭에서 노선에 배차(1대/전체) → 상단 <strong>[다음 달 결산 ▶]</strong> 버튼으로 월간 수익과 비용을 정산합니다.</p>
+        </div>
+        <div class="help-section">
+          <h4>🗺️ 4대 권역 &amp; 노선</h4>
+          <ul>
+            <li><strong>서울경부(SEO)</strong> · <strong>센트럴시티(CEN)</strong> · <strong>동서울(DSE)</strong> · <strong>수도권(MET)</strong> 4개 권역으로 분리 운영됩니다.</li>
+            <li>수도권(MET) 노선은 <code>출발지자체 ↔ 도착지</code>(예: 인천 ↔ 광주, 성남 ↔ 부산)로 고정 표기됩니다.</li>
+          </ul>
+        </div>
+        <div class="help-section">
+          <h4>💳 운임 &amp; 등급 배율</h4>
+          <p>국토교통부 인가 고정 운임제가 적용되며, 차량 등급에 따라 여객 수익 배율이 달라집니다.</p>
+          <ul>
+            <li><strong>일반고속</strong>: 45석 · 수익 배율 <strong>1.00x</strong></li>
+            <li><strong>우등고속</strong>: 28석 · 수익 배율 <strong>1.20x</strong></li>
+            <li><strong>프리미엄</strong>: 21석 · 수익 배율 <strong>1.44x</strong></li>
+          </ul>
+        </div>
+        <div class="help-section">
+          <h4>🏢 차고지 · 영업소 · 전세버스</h4>
+          <ul>
+            <li><strong>차고지</strong>: 초기 한도 15대이며 [도입] 탭에서 +10대 단위로 증축할 수 있습니다.</li>
+            <li><strong>권역별 영업소</strong>: 개설(12.0억) 시 해당 권역 터미널 수수료 <strong>30% 감면</strong> 및 여객 매력도 <strong>+10%</strong> 보너스가 적용됩니다.</li>
+            <li><strong>성수기 전세버스</strong>: 설·추석·휴가철 등 성수기에 차고지 대기 차량이 있으면 임시 대절 수익 보너스를 얻습니다.</li>
+          </ul>
+        </div>
+        <div class="help-section">
+          <h4>🤝 AI 경쟁 &amp; M&amp;A</h4>
+          <ul>
+            <li>AI 경쟁사도 플레이어와 <strong>동일한 운임·원가 공식</strong>과 실제 보유 차량 수 기준으로 수익·적자를 정산합니다.</li>
+            <li>보유자금 <strong>20.0억 미만</strong> 시 AI가 유휴 차량 매각 등 구조조정을 진행하며, <strong>10.0억 이하</strong>가 되면 M&amp;A 인수가 가능합니다.</li>
+            <li>플레이어도 보유자금 10.0억 이하가 3개월 연속 이어지면 역 M&amp;A 인수 제안을 받을 수 있습니다.</li>
+          </ul>
+        </div>
+        <div class="help-section">
+          <h4>💾 저장 &amp; 사명 변경</h4>
+          <p>모든 진행 상태는 브라우저에 자동 저장(<code>localStorage</code>)됩니다. <strong>[내 회사 ⓘ]</strong>에서 첫 1회 무료로 사명을 바꿀 수 있으며, 처음부터 다시 시작하려면 <strong>[재무]</strong> 탭 하단의 초기화(재시작) 버튼을 사용하세요.</p>
+        </div>
+      </div>
+      <button type="button" class="btn btn-blue" style="width: 100%; margin-top: 14px;" onclick="window.EBT.closeModal('helpModal')">확인</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var SAVE_KEY = "express_bus_tycoon_v5_release";
+
+      /* --------------------------------------------------------
+       * Global Error Diagnostics (Never leave a blank white screen)
+       * -------------------------------------------------------- */
+      function showErrorPanel(title, detail) {
+        try {
+          var app = document.getElementById("app");
+          if (!app) return;
+          var safeDetail = String(detail || "알 수 없는 오류").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+          app.innerHTML =
+            "<div class='wrap'>" +
+              "<div class='card' style='margin-top:24px; border:2px solid #F04452;'>" +
+                "<h2 style='color:#F04452; font-size:18px; margin-bottom:8px;'>⚠️ " + title + "</h2>" +
+                "<p style='font-size:13px; color:#4E5968; margin-bottom:10px;'>실행 중 오류가 감지되었습니다. 아래 버튼을 눌러 저장 데이터를 초기화하고 재시작해 주세요.</p>" +
+                "<pre style='background:#F9FAFB; padding:10px; border-radius:10px; font-size:11.5px; color:#D92D20; overflow-x:auto; white-space:pre-wrap; margin-bottom:14px;'>" + safeDetail + "</pre>" +
+                "<button type='button' class='btn btn-danger' style='width:100%;' onclick='window.EBT && window.EBT.hardReset ? window.EBT.hardReset() : (localStorage.removeItem(\"" + SAVE_KEY + "\"), location.reload())'>저장 초기화 후 재시작</button>" +
+              "</div>" +
+            "</div>";
+        } catch (ignore) {}
+      }
+
+      window.onerror = function (msg, url, line, col, err) {
+        showErrorPanel("스크립트 오류 발생", (err && err.stack ? err.stack : msg) + " (" + line + ":" + col + ")");
+        return false;
+      };
+
+      window.onunhandledrejection = function (ev) {
+        var reason = ev && ev.reason ? (ev.reason.stack || ev.reason.message || ev.reason) : "Promise rejection";
+        showErrorPanel("비동기 오류 발생", reason);
+      };
+
+      /* --------------------------------------------------------
+       * Safe LocalStorage Helpers
+       * -------------------------------------------------------- */
+      function safeGetItem(k) {
+        try { return window.localStorage.getItem(k); } catch (e) { return null; }
+      }
+      function safeSetItem(k, v) {
+        try { window.localStorage.setItem(k, v); } catch (e) {}
+      }
+      function safeRemoveItem(k) {
+        try { window.localStorage.removeItem(k); } catch (e) {}
+      }
+
+      /* --------------------------------------------------------
+       * Static Master Data
+       * -------------------------------------------------------- */
+      var REGIONS = {
+        SEO: { name: "서울경부 (SEO)", short: "서울경부", badge: "b-seo", officeCost: 12.0 },
+        CEN: { name: "센트럴시티 (CEN)", short: "센트럴시티", badge: "b-cen", officeCost: 12.0 },
+        DSE: { name: "동서울 (DSE)", short: "동서울", badge: "b-dse", officeCost: 12.0 },
+        MET: { name: "수도권 (MET)", short: "수도권", badge: "b-met", officeCost: 12.0 }
+      };
+
+      var BUS_MODELS = [
+        { id: "n_std", grade: "N", gradeName: "일반고속", name: "유로스타 일반", tag: "일반 45석 · 1.00x", seats: 45, range: 450, revMult: 1.00, appealMult: 1.00, fuelRate: 0.92, buy: 1.6, leaseDep: 0.25, leaseMo: 0.08, maint: 0.08 },
+        { id: "n_eco", grade: "N", gradeName: "일반고속", name: "스카이라인 에코", tag: "일반 45석 · 연비우수", seats: 45, range: 480, revMult: 1.00, appealMult: 1.02, fuelRate: 0.85, buy: 1.8, leaseDep: 0.28, leaseMo: 0.09, maint: 0.075 },
+        { id: "h_std", grade: "H", gradeName: "우등고속", name: "그랜드 우등", tag: "우등 28석 · 1.20x", seats: 28, range: 550, revMult: 1.20, appealMult: 1.25, fuelRate: 1.00, buy: 2.1, leaseDep: 0.35, leaseMo: 0.11, maint: 0.10 },
+        { id: "h_lux", grade: "H", gradeName: "우등고속", name: "노블 우등 골드", tag: "우등 28석 · 장거리형", seats: 28, range: 620, revMult: 1.20, appealMult: 1.30, fuelRate: 0.96, buy: 2.4, leaseDep: 0.40, leaseMo: 0.125, maint: 0.095 },
+        { id: "p_std", grade: "P", gradeName: "프리미엄", name: "퍼스트 프리미엄", tag: "프리미엄 21석 · 1.44x", seats: 21, range: 620, revMult: 1.44, appealMult: 1.50, fuelRate: 1.06, buy: 2.7, leaseDep: 0.45, leaseMo: 0.15, maint: 0.13 },
+        { id: "p_sig", grade: "P", gradeName: "프리미엄", name: "로열 시그니처", tag: "프리미엄 21석 · 플래그십", seats: 21, range: 680, revMult: 1.44, appealMult: 1.56, fuelRate: 1.02, buy: 3.1, leaseDep: 0.52, leaseMo: 0.17, maint: 0.12 }
+      ];
+
+      var GRADE_META = {
+        N: { label: "일반고속", short: "일반", mult: 1.00, color: "#64748B", bg: "#F1F5F9" },
+        H: { label: "우등고속", short: "우등", mult: 1.20, color: "#1B64DA", bg: "#E8F3FF" },
+        P: { label: "프리미엄", short: "프리미엄", mult: 1.44, color: "#7E22CE", bg: "#F3E8FF" }
+      };
+
+      // Strictly 4 separated regions. MET MUST use departCity -> (출발지자체) ↔ (도착지)
+      var ROUTES = [
+        // 서울경부 (SEO) 12개
+        { id: "seo-pus", origin: "SEO", dest: "부산", dist: 388, demand: 155000, fareN: 26900, fareH: 39900, fareP: 51800 },
+        { id: "seo-dgu", origin: "SEO", dest: "동대구", dist: 294, demand: 132000, fareN: 20800, fareH: 30800, fareP: 40000 },
+        { id: "seo-dae", origin: "SEO", dest: "대전", dist: 153, demand: 142000, fareN: 12100, fareH: 17600, fareP: 22800 },
+        { id: "seo-gyj", origin: "SEO", dest: "경주", dist: 342, demand: 74000, fareN: 23600, fareH: 35000, fareP: 45500 },
+        { id: "seo-poh", origin: "SEO", dest: "포항", dist: 365, demand: 78000, fareN: 25100, fareH: 37200, fareP: 48300 },
+        { id: "seo-uls", origin: "SEO", dest: "울산", dist: 382, demand: 88000, fareN: 26300, fareH: 39000, fareP: 50700 },
+        { id: "seo-gnl", origin: "SEO", dest: "강릉", dist: 232, demand: 128000, fareN: 17200, fareH: 25400, fareP: 33000 },
+        { id: "seo-chn", origin: "SEO", dest: "천안", dist: 84, demand: 112000, fareN: 7100, fareH: 10300, fareP: 13400 },
+        { id: "seo-cjj", origin: "SEO", dest: "청주", dist: 128, demand: 116000, fareN: 10300, fareH: 14900, fareP: 19400 },
+        { id: "seo-gum", origin: "SEO", dest: "구미", dist: 248, demand: 80000, fareN: 18400, fareH: 27100, fareP: 35200 },
+        { id: "seo-jnj", origin: "SEO", dest: "진주", dist: 348, demand: 76000, fareN: 24500, fareH: 36300, fareP: 47200 },
+        { id: "seo-cwn", origin: "SEO", dest: "마산·창원", dist: 362, demand: 94000, fareN: 25400, fareH: 37600, fareP: 48900 },
+
+        // 센트럴시티 (CEN) 11개
+        { id: "cen-kwj", origin: "CEN", dest: "광주", dist: 291, demand: 168000, fareN: 21600, fareH: 31900, fareP: 41500 },
+        { id: "cen-jnju", origin: "CEN", dest: "전주", dist: 214, demand: 136000, fareN: 16200, fareH: 23800, fareP: 30900 },
+        { id: "cen-sun", origin: "CEN", dest: "순천", dist: 338, demand: 80000, fareN: 24200, fareH: 35800, fareP: 46500 },
+        { id: "cen-ysu", origin: "CEN", dest: "여수", dist: 368, demand: 88000, fareN: 26100, fareH: 38600, fareP: 50200 },
+        { id: "cen-mok", origin: "CEN", dest: "목포", dist: 346, demand: 76000, fareN: 25200, fareH: 37300, fareP: 48500 },
+        { id: "cen-ikn", origin: "CEN", dest: "익산", dist: 218, demand: 68000, fareN: 16600, fareH: 24400, fareP: 31700 },
+        { id: "cen-gun", origin: "CEN", dest: "군산", dist: 212, demand: 72000, fareN: 16100, fareH: 23700, fareP: 30800 },
+        { id: "cen-gwy", origin: "CEN", dest: "광양", dist: 348, demand: 64000, fareN: 24800, fareH: 36700, fareP: 47700 },
+        { id: "cen-nam", origin: "CEN", dest: "남원", dist: 266, demand: 52000, fareN: 19900, fareH: 29400, fareP: 38200 },
+        { id: "cen-jeu", origin: "CEN", dest: "정읍", dist: 254, demand: 54000, fareN: 19100, fareH: 28200, fareP: 36600 },
+        { id: "cen-yus", origin: "CEN", dest: "유성(대전)", dist: 148, demand: 84000, fareN: 11800, fareH: 17200, fareP: 22400 },
+
+        // 동서울 (DSE) 11개
+        { id: "dse-cjj", origin: "DSE", dest: "청주", dist: 128, demand: 120000, fareN: 10300, fareH: 14900, fareP: 19400 },
+        { id: "dse-chu", origin: "DSE", dest: "충주", dist: 134, demand: 82000, fareN: 10800, fareH: 15600, fareP: 20300 },
+        { id: "dse-wnj", origin: "DSE", dest: "원주", dist: 112, demand: 98000, fareN: 9200, fareH: 13200, fareP: 17200 },
+        { id: "dse-sok", origin: "DSE", dest: "속초", dist: 212, demand: 96000, fareN: 17700, fareH: 26100, fareP: 33900 },
+        { id: "dse-jec", origin: "DSE", dest: "제천", dist: 156, demand: 68000, fareN: 12400, fareH: 18000, fareP: 23400 },
+        { id: "dse-and", origin: "DSE", dest: "안동", dist: 248, demand: 70000, fareN: 19200, fareH: 28300, fareP: 36800 },
+        { id: "dse-tae", origin: "DSE", dest: "태백·삼척", dist: 268, demand: 62000, fareN: 21400, fareH: 31600, fareP: 41100 },
+        { id: "dse-yju", origin: "DSE", dest: "영주", dist: 218, demand: 58000, fareN: 16900, fareH: 24900, fareP: 32400 },
+        { id: "dse-gum", origin: "DSE", dest: "구미", dist: 254, demand: 66000, fareN: 18800, fareH: 27800, fareP: 36100 },
+        { id: "dse-dgh", origin: "DSE", dest: "동해", dist: 252, demand: 66000, fareN: 19600, fareH: 28900, fareP: 37600 },
+        { id: "dse-ulj", origin: "DSE", dest: "울진", dist: 312, demand: 50000, fareN: 24200, fareH: 35800, fareP: 46500 },
+
+        // 수도권 (MET) 8개 — 반드시 (출발지자체) ↔ (도착지) 고정
+        { id: "met-icn-kwj", origin: "MET", departCity: "인천", dest: "광주", dist: 308, demand: 116000, fareN: 22900, fareH: 33900, fareP: 44100 },
+        { id: "met-snm-pus", origin: "MET", departCity: "성남", dest: "부산", dist: 368, demand: 108000, fareN: 25800, fareH: 38200, fareP: 49700 },
+        { id: "met-suw-dae", origin: "MET", departCity: "수원", dest: "대전", dist: 132, demand: 102000, fareN: 10600, fareH: 15400, fareP: 20000 },
+        { id: "met-yon-jnju", origin: "MET", departCity: "용인", dest: "전주", dist: 196, demand: 88000, fareN: 14900, fareH: 22000, fareP: 28600 },
+        { id: "met-goy-dgu", origin: "MET", departCity: "고양", dest: "동대구", dist: 316, demand: 92000, fareN: 22600, fareH: 33400, fareP: 43400 },
+        { id: "met-buc-gnl", origin: "MET", departCity: "부천", dest: "강릉", dist: 258, demand: 86000, fareN: 19400, fareH: 28700, fareP: 37300 },
+        { id: "met-ans-sun", origin: "MET", departCity: "안산", dest: "순천", dist: 332, demand: 76000, fareN: 23900, fareH: 35400, fareP: 46000 },
+        { id: "met-uij-sok", origin: "MET", departCity: "의정부", dest: "속초", dist: 204, demand: 80000, fareN: 17100, fareH: 25200, fareP: 32800 }
+      ];
+
+      // Late-entrant fictional AI pool (ALL DSE & MET only, 10~14 buses)
+      var AI_LATE_POOL = [
+        { id: "ai_seongnam", name: "성남여객", color: "#0EA5E9", cash: 26.0, rep: 72, totalTarget: 12, routeIds: ["met-snm-pus", "dse-cjj", "dse-wnj", "dse-sok"] },
+        { id: "ai_guri", name: "구리운수", color: "#14B8A6", cash: 22.0, rep: 70, totalTarget: 11, routeIds: ["dse-chu", "dse-jec", "dse-and", "met-uij-sok"] },
+        { id: "ai_namyang", name: "남양고속", color: "#8B5CF6", cash: 28.0, rep: 74, totalTarget: 13, routeIds: ["dse-sok", "dse-wnj", "dse-tae", "met-suw-dae"] },
+        { id: "ai_paldang", name: "팔당교통", color: "#F97316", cash: 19.0, rep: 69, totalTarget: 10, routeIds: ["dse-cjj", "dse-chu", "dse-yju", "met-yon-jnju"] },
+        { id: "ai_hanam", name: "하남여객", color: "#EC4899", cash: 30.0, rep: 73, totalTarget: 14, routeIds: ["dse-dgh", "dse-sok", "met-snm-pus", "dse-gum"] },
+        { id: "ai_gwangju", name: "광주운수", color: "#10B981", cash: 24.0, rep: 71, totalTarget: 11, routeIds: ["dse-wnj", "dse-jec", "dse-ulj", "met-yon-jnju"] },
+        { id: "ai_gapyeong", name: "가평고속", color: "#6366F1", cash: 26.0, rep: 72, totalTarget: 12, routeIds: ["dse-sok", "dse-tae", "dse-dgh", "met-buc-gnl"] },
+        { id: "ai_cheongpyeong", name: "청평여객", color: "#84CC16", cash: 18.0, rep: 68, totalTarget: 10, routeIds: ["dse-cjj", "dse-chu", "dse-and", "met-ans-sun"] },
+        { id: "ai_yangpyeong", name: "양평교통", color: "#06B6D4", cash: 22.0, rep: 70, totalTarget: 11, routeIds: ["dse-wnj", "dse-yju", "dse-jec", "met-icn-kwj"] },
+        { id: "ai_deokso", name: "덕소운수", color: "#A855F7", cash: 25.0, rep: 71, totalTarget: 12, routeIds: ["dse-sok", "dse-and", "met-goy-dgu", "dse-gum"] }
+      ];
+
+      /* --------------------------------------------------------
+       * Helper Functions
+       * -------------------------------------------------------- */
+      function routeTitle(r) {
+        if (!r) return "-";
+        if (r.origin === "MET" && r.departCity) {
+          return r.departCity + " ↔ " + r.dest;
+        }
+        return REGIONS[r.origin].short + " ↔ " + r.dest;
+      }
+
+      function routeBadgeText(r) {
+        if (r.origin === "MET" && r.departCity) {
+          return "수도권 · " + r.departCity;
+        }
+        return REGIONS[r.origin].short;
+      }
+
+      function fmtEok(v, sign) {
+        var n = Math.round((Number(v) || 0) * 10) / 10;
+        var abs = Math.abs(n).toFixed(1) + "억";
+        if (sign) return (n > 0 ? "+" : n < 0 ? "-" : "") + abs;
+        return (n < 0 ? "-" : "") + abs;
+      }
+
+      function fmtWon(w) {
+        return Math.round(Number(w) || 0).toLocaleString("ko-KR") + "원";
+      }
+
+      function fmtDate(m) {
+        var y = Math.floor((m - 1) / 12) + 1;
+        var mo = ((m - 1) % 12) + 1;
+        return y + "년차 " + mo + "월";
+      }
+
+      function getSeason(m) {
+        var mo = ((m - 1) % 12) + 1;
+        if (mo === 1 || mo === 2) return { label: "설 명절 특수", mult: 1.20, tag: "성수기 +20%", peak: true };
+        if (mo === 3) return { label: "초봄 비수기", mult: 0.91, tag: "비수기 -9%", peak: false };
+        if (mo === 5 || mo === 10) return { label: "행락철 성수기", mult: 1.12, tag: "성수기 +12%", peak: true };
+        if (mo === 8) return { label: "휴가철 극성수기", mult: 1.22, tag: "극성수기 +22%", peak: true };
+        if (mo === 9) return { label: "추석 명절 특수", mult: 1.19, tag: "성수기 +19%", peak: true };
+        if (mo === 11) return { label: "늦가을 비수기", mult: 0.90, tag: "비수기 -10%", peak: false };
+        return { label: "평수기 안정세", mult: 1.00, tag: "평수기", peak: false };
+      }
+
+      function getRoundTrips(dist) {
+        var mult = (state && state.rtMult) ? state.rtMult : 1.0;
+        var base = 30;
+        if (dist <= 165) base = 90;
+        else if (dist <= 245) base = 60;
+        else if (dist <= 335) base = 45;
+        return Math.max(20, Math.round(base * mult));
+      }
+
+      function getModel(id) {
+        for (var i = 0; i < BUS_MODELS.length; i++) {
+          if (BUS_MODELS[i].id === id) return BUS_MODELS[i];
+        }
+        return BUS_MODELS[0];
+      }
+
+      function getRoute(id) {
+        for (var i = 0; i < ROUTES.length; i++) {
+          if (ROUTES[i].id === id) return ROUTES[i];
+        }
+        return null;
+      }
+
+      function buildAiRouteBuses(totalCount, routeIds, ratios) {
+        var map = {};
+        var nRatio = ratios && ratios.N !== undefined ? ratios.N : 0.30;
+        var hRatio = ratios && ratios.H !== undefined ? ratios.H : 0.48;
+        var nLeft = Math.round(totalCount * nRatio);
+        var hLeft = Math.round(totalCount * hRatio);
+        var pLeft = Math.max(0, totalCount - nLeft - hLeft);
+        var pool = [];
+        var i;
+        for (i = 0; i < pLeft; i++) pool.push("P");
+        for (i = 0; i < hLeft; i++) pool.push("H");
+        for (i = 0; i < nLeft; i++) pool.push("N");
+        routeIds.forEach(function (rid) {
+          map[rid] = { N: 0, H: 0, P: 0 };
+        });
+        for (i = 0; i < pool.length; i++) {
+          var targetRid = routeIds[i % routeIds.length];
+          map[targetRid][pool[i]] += 1;
+        }
+        return map;
+      }
+
+      function aiFleetSummary(ai) {
+        var N = 0, H = 0, P = 0;
+        var rb = ai.routeBuses || {};
+        Object.keys(rb).forEach(function (rid) {
+          var c = rb[rid];
+          if (!c) return;
+          N += (c.N || 0);
+          H += (c.H || 0);
+          P += (c.P || 0);
+        });
+        return { N: N, H: H, P: P, total: N + H + P };
+      }
+
+      /* --------------------------------------------------------
+       * Initial State Factory
+       * -------------------------------------------------------- */
+      function createDefaultState() {
+        var initialAIs = [
+          { id: "ai_hanbit", name: "한빛고속", scope: "전국 간선", allowedOrigins: null, color: "#E11D48", cash: 112.0, rep: 84, lastNet: 0, routeBuses: buildAiRouteBuses(34, ["cen-kwj", "cen-jnju", "cen-sun", "cen-ysu", "cen-mok", "seo-pus", "seo-dae"], { N: 0.28, H: 0.48, P: 0.24 }), logs: ["호남·경부 핵심 간선에 우등·프리미엄 기단을 운영 중입니다."] },
+          { id: "ai_taesung", name: "태성고속", scope: "전국 간선", allowedOrigins: null, color: "#2563EB", cash: 98.0, rep: 82, lastNet: 0, routeBuses: buildAiRouteBuses(30, ["seo-pus", "seo-dgu", "seo-gyj", "seo-poh", "seo-uls", "cen-kwj"], { N: 0.24, H: 0.46, P: 0.30 }), logs: ["서울경부↔부산·동대구 등 영남권 주력 노선을 운행 중입니다."] },
+          { id: "ai_cheongun", name: "청운고속", scope: "전국 간선", allowedOrigins: null, color: "#059669", cash: 92.0, rep: 81, lastNet: 0, routeBuses: buildAiRouteBuses(28, ["seo-dae", "seo-dgu", "seo-pus", "seo-gnl", "cen-jnju", "cen-gun"], { N: 0.28, H: 0.47, P: 0.25 }), logs: ["중부·영남·호남 균형 배차 전략을 유지 중입니다."] },
+          { id: "ai_baekdu", name: "백두고속", scope: "전국 간선", allowedOrigins: null, color: "#D97706", cash: 84.0, rep: 79, lastNet: 0, routeBuses: buildAiRouteBuses(25, ["seo-dae", "seo-dgu", "seo-uls", "cen-sun", "cen-ysu"], { N: 0.28, H: 0.48, P: 0.24 }), logs: ["경부·호남 간선에서 안정적 탑승률을 기록 중입니다."] },
+          { id: "ai_eunhasu", name: "은하수고속", scope: "전국 간선", allowedOrigins: null, color: "#7C3AED", cash: 80.0, rep: 78, lastNet: 0, routeBuses: buildAiRouteBuses(24, ["seo-pus", "seo-dgu", "seo-jnj", "seo-gyj", "seo-cwn"], { N: 0.25, H: 0.50, P: 0.25 }), logs: ["영남권 장거리 프리미엄 노선에 집중하고 있습니다."] },
+          { id: "ai_saebyeok", name: "새벽고속", scope: "전국 간선", allowedOrigins: null, color: "#0284C7", cash: 74.0, rep: 77, lastNet: 0, routeBuses: buildAiRouteBuses(22, ["seo-gnl", "dse-sok", "dse-wnj", "dse-jec", "seo-dae"], { N: 0.27, H: 0.50, P: 0.23 }), logs: ["강원·영동권 핵심 노선에서 높은 수요를 확보 중입니다."] },
+          { id: "ai_shilla", name: "신라여객", scope: "전국 간선", allowedOrigins: null, color: "#DC2626", cash: 68.0, rep: 76, lastNet: 0, routeBuses: buildAiRouteBuses(20, ["seo-dae", "cen-kwj", "cen-gun", "dse-cjj", "met-icn-kwj", "met-suw-dae"], { N: 0.45, H: 0.40, P: 0.15 }), logs: ["수도권·충청·전북 광역 연계 노선을 운행 중입니다."] },
+          { id: "ai_halla", name: "한라교통", scope: "전국 간선", allowedOrigins: null, color: "#0D9488", cash: 62.0, rep: 75, lastNet: 0, routeBuses: buildAiRouteBuses(18, ["seo-dae", "dse-cjj", "dse-chu", "met-yon-jnju", "seo-chn"], { N: 0.44, H: 0.40, P: 0.16 }), logs: ["중부내륙 알짜 노선 효율화에 집중 중입니다."] },
+          { id: "ai_daeyeon", name: "대연고속", scope: "동서울·수도권 전담", allowedOrigins: ["DSE", "MET"], color: "#4F46E5", cash: 66.0, rep: 76, lastNet: 0, routeBuses: buildAiRouteBuses(20, ["dse-cjj", "dse-chu", "dse-wnj", "dse-sok", "met-icn-kwj", "met-snm-pus", "met-suw-dae", "met-goy-dgu"], { N: 0.45, H: 0.40, P: 0.15 }), logs: ["동서울(DSE)·수도권(MET) 출발 노선을 전담 운행 중입니다."] }
+        ];
+
+        return {
+          version: 5,
+          companyName: "한국고속",
+          isNameSet: false,
+          renameCount: 0,
+          month: 1,
+          cash: 65.0,
+          rep: 75,
+          garageCap: 15,
+          offices: { SEO: false, CEN: false, DSE: false, MET: false },
+          fuelMult: 1.0,
+          crewMult: 1.0,
+          maintMult: 1.0,
+          rtMult: 1.0,
+          railShockOrigin: null,
+          boomOrigin: null,
+          lowCashMonths: 0,
+          lastLateEntryMonth: 0,
+          gameOver: null,
+          buses: [
+            { uid: 101, modelId: "n_std", grade: "N", name: "유로스타 일반", seats: 45, range: 450, revMult: 1.00, appealMult: 1.00, fuelRate: 0.92, own: "lease", buy: 1.6, leaseMo: 0.08, maint: 0.08, cond: 96, routeId: "seo-dae" },
+            { uid: 102, modelId: "n_std", grade: "N", name: "유로스타 일반", seats: 45, range: 450, revMult: 1.00, appealMult: 1.00, fuelRate: 0.92, own: "lease", buy: 1.6, leaseMo: 0.08, maint: 0.08, cond: 95, routeId: "dse-cjj" },
+            { uid: 103, modelId: "h_std", grade: "H", name: "그랜드 우등", seats: 28, range: 550, revMult: 1.20, appealMult: 1.25, fuelRate: 1.00, own: "lease", buy: 2.1, leaseMo: 0.11, maint: 0.10, cond: 97, routeId: "cen-kwj" },
+            { uid: 104, modelId: "h_std", grade: "H", name: "그랜드 우등", seats: 28, range: 550, revMult: 1.20, appealMult: 1.25, fuelRate: 1.00, own: "lease", buy: 2.1, leaseMo: 0.11, maint: 0.10, cond: 96, routeId: "seo-pus" },
+            { uid: 105, modelId: "h_std", grade: "H", name: "그랜드 우등", seats: 28, range: 550, revMult: 1.20, appealMult: 1.25, fuelRate: 1.00, own: "lease", buy: 2.1, leaseMo: 0.11, maint: 0.10, cond: 98, routeId: "seo-gnl" }
+          ],
+          aiList: initialAIs,
+          events: [
+            { title: "운수사 출범 안내", desc: "보유자금 65.0억, 핵심 노선에 배치된 5대의 기단으로 시작합니다. 알짜 노선을 확장해 업계 1위에 도전하세요!" },
+            { title: "M&A 기준 (보유자금 10.0억 이하)", desc: "경쟁사 보유자금이 10.0억 이하로 내려가면 M&A 인수가 가능합니다. 우리 회사도 10.0억 이하가 3개월 연속 이어지면 역 인수 제안을 받습니다." }
+          ],
+          lastReport: { label: "1년차 1월 (출범 기준)", rev: 0, charter: 0, fuelToll: 0, crew: 0, maint: 0, lease: 0, hq: 0, breakdown: 0, pax: 0, lf: 0, net: 0 },
+          history: [],
+          logs: ["고속버스 타이쿤을 시작했습니다. 전국 간선 8사 및 대연고속과의 경쟁이 막을 올렸습니다."]
+        };
+      }
+
+      function loadState() {
+        var raw = safeGetItem(SAVE_KEY);
+        if (!raw) return createDefaultState();
+        try {
+          var p = JSON.parse(raw);
+          if (!p || typeof p !== "object" || p.version !== 5 || !Array.isArray(p.buses) || !Array.isArray(p.aiList)) {
+            return createDefaultState();
+          }
+          var def = createDefaultState();
+          var merged = Object.assign({}, def, p);
+          merged.offices = Object.assign({}, def.offices, p.offices || {});
+          if (!Array.isArray(merged.events)) merged.events = def.events;
+          if (!Array.isArray(merged.history)) merged.history = [];
+          if (!Array.isArray(merged.logs)) merged.logs = def.logs;
+          return merged;
+        } catch (e) {
+          return createDefaultState();
+        }
+      }
+
+      var state = loadState();
+      var ui = {
+        tab: "routes",
+        regionFilter: "ALL",
+        expandedGrade: { N: false, H: false, P: false },
+        dispatchTargetByGrade: { N: "seo-dae", H: "seo-pus", P: "cen-kwj" }
+      };
+
+      function saveState() {
+        safeSetItem(SAVE_KEY, JSON.stringify(state));
+      }
+
+      /* --------------------------------------------------------
+       * Toast & Modals
+       * -------------------------------------------------------- */
+      var toastTimer = null;
+      function toast(msg) {
+        var el = document.getElementById("toast");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.remove("show");
+        }, 2400);
+      }
+
+      function openModal(id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.add("open");
+      }
+
+      function closeModal(id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.remove("open");
+      }
+
+      function openWelcomeModal() {
+        var inp = document.getElementById("welcomeNameInput");
+        if (inp) {
+          inp.value = "";
+          setTimeout(function () { try { inp.focus(); } catch (e) {} }, 60);
+        }
+        openModal("welcomeModal");
+      }
+
+      /* --------------------------------------------------------
+       * Shared Equal Economics Engine (Player & AI identical!)
+       * -------------------------------------------------------- */
+      function getEffectiveDemand(r) {
+        var season = getSeason(state.month);
+        var dem = r.demand * season.mult;
+        if (state.railShockOrigin && r.origin === state.railShockOrigin) dem *= 0.86;
+        if (state.boomOrigin && r.origin === state.boomOrigin) dem *= 1.16;
+        return Math.max(12000, Math.round(dem));
+      }
+
+      function getFareByGrade(r, grade) {
+        if (grade === "P") return r.fareP;
+        if (grade === "H") return r.fareH;
+        return r.fareN;
+      }
+
+      function getSeatsByGrade(grade) {
+        if (grade === "P") return 21;
+        if (grade === "H") return 28;
+        return 45;
+      }
+
+      function getFuelRateByGrade(grade) {
+        if (grade === "P") return 1.05;
+        if (grade === "H") return 1.00;
+        return 0.92;
+      }
+
+      function getMaintBaseByGrade(grade) {
+        if (grade === "P") return 0.125;
+        if (grade === "H") return 0.10;
+        return 0.08;
+      }
+
+      function getAppealByGrade(grade) {
+        if (grade === "P") return 1.50;
+        if (grade === "H") return 1.25;
+        return 1.00;
+      }
+
+      function calcBusVarCost(r, rt, grade, seats, pax, fuelRate, maintBase, own, leaseMo, hasOffice) {
+        var termFeeMult = hasOffice ? 0.70 : 1.00;
+        var fRate = fuelRate || getFuelRateByGrade(grade);
+        var mBase = maintBase || getMaintBaseByGrade(grade);
+        var fuelToll = ((r.dist / 100) * 0.00086 * fRate * (state.fuelMult || 1.0) + (r.dist / 100) * 0.00032 + 0.00036 * termFeeMult) * rt * 2;
+        var crew = (pax * 0.000008 + rt * 0.00034) * (state.crewMult || 1.0);
+        var maint = (mBase * 0.30 + (r.dist / 100) * 0.00020 * rt + 0.004) * (state.maintMult || 1.0);
+        var lease = (own === "lease" ? (leaseMo || 0) : 0);
+        return { fuelToll: fuelToll, crew: crew, maint: maint, lease: lease, total: fuelToll + crew + maint + lease };
+      }
+
+      function computeRouteMarket(r) {
+        var rt = getRoundTrips(r.dist);
+        var totalDemand = getEffectiveDemand(r) * 2; // round-trip
+        var hasOffice = !!(state.offices && state.offices[r.origin]);
+
+        var myBuses = state.buses.filter(function (b) { return b.routeId === r.id; });
+        var mySupply = 0;
+        var myWeight = 0;
+        myBuses.forEach(function (b) {
+          var cap = b.seats * rt * 2;
+          var condFactor = b.cond < 55 ? Math.max(0.60, 0.65 + (b.cond / 55) * 0.35) : 1.0;
+          var repFactor = 0.65 + (state.rep / 100) * 0.70;
+          var officeFactor = hasOffice ? 1.10 : 1.0;
+          mySupply += cap;
+          myWeight += cap * repFactor * condFactor * officeFactor * (b.appealMult || 1.0);
+        });
+
+        var carriers = [];
+        if (mySupply > 0) {
+          carriers.push({ key: "me", isMe: true, supply: mySupply, weight: myWeight, pax: 0 });
+        }
+
+        var rivals = [];
+        state.aiList.forEach(function (ai) {
+          var alloc = ai.routeBuses && ai.routeBuses[r.id];
+          if (!alloc) return;
+          var cnt = (alloc.N || 0) + (alloc.H || 0) + (alloc.P || 0);
+          if (cnt <= 0) return;
+          var sup = ((alloc.N || 0) * 45 + (alloc.H || 0) * 28 + (alloc.P || 0) * 21) * rt * 2;
+          var repF = 0.65 + (ai.rep / 100) * 0.70;
+          var w = (
+            (alloc.N || 0) * 45 * 1.00 +
+            (alloc.H || 0) * 28 * 1.25 +
+            (alloc.P || 0) * 21 * 1.50
+          ) * rt * 2 * repF;
+
+          var rv = { id: ai.id, name: ai.name, color: ai.color, count: cnt, alloc: alloc, supply: sup, weight: w, pax: 0, share: 0 };
+          rivals.push(rv);
+          carriers.push({ key: ai.id, isMe: false, ref: rv, supply: sup, weight: w, pax: 0 });
+        });
+
+        // Fair water-filling demand allocation capped strictly by seat supply
+        var remDemand = totalDemand;
+        var active = carriers.slice();
+        for (var step = 0; step < 5 && remDemand > 0 && active.length > 0; step++) {
+          var open = active.filter(function (c) { return c.pax < c.supply && c.weight > 0; });
+          if (open.length === 0) break;
+          var wSum = open.reduce(function (s, c) { return s + c.weight; }, 0);
+          if (wSum <= 0) break;
+          var used = 0;
+          open.forEach(function (c) {
+            var want = Math.round(remDemand * (c.weight / wSum));
+            var capLeft = c.supply - c.pax;
+            var take = Math.min(capLeft, want);
+            c.pax += take;
+            used += take;
+          });
+          remDemand = Math.max(0, remDemand - used);
+          if (used <= 0) break;
+        }
+
+        var meCarrier = carriers.find(function (c) { return c.isMe; });
+        var myPax = meCarrier ? meCarrier.pax : 0;
+        var myShare = totalDemand > 0 ? Math.round((myPax / totalDemand) * 1000) / 10 : 0;
+        var myOcc = mySupply > 0 ? Math.min(100, Math.round((myPax / mySupply) * 100)) : 0;
+
+        var myRev = 0;
+        var myCost = 0;
+        var remMyPax = myPax;
+        myBuses.forEach(function (b) {
+          var cap = b.seats * rt * 2;
+          var sharePax = mySupply > 0 ? Math.min(cap, Math.round(myPax * (cap / mySupply))) : 0;
+          var px = Math.min(sharePax, remMyPax);
+          remMyPax = Math.max(0, remMyPax - px);
+          var fare = getFareByGrade(r, b.grade);
+          myRev += (px * fare * (b.revMult || 1.0)) / 100000000;
+          myCost += calcBusVarCost(r, rt, b.grade, b.seats, px, b.fuelRate, b.maint, b.own, b.leaseMo, hasOffice).total;
+        });
+
+        rivals.forEach(function (rv) {
+          var c = carriers.find(function (x) { return x.key === rv.id; });
+          rv.pax = c ? c.pax : 0;
+          rv.share = totalDemand > 0 ? Math.round((rv.pax / totalDemand) * 1000) / 10 : 0;
+        });
+
+        var totalAiBuses = rivals.reduce(function (s, rv) { return s + rv.count; }, 0);
+        return {
+          rt: rt,
+          totalDemand: totalDemand,
+          myBuses: myBuses,
+          mySupply: mySupply,
+          myPax: myPax,
+          myShare: myShare,
+          myOcc: myOcc,
+          myRev: Math.round(myRev * 100) / 100,
+          myCost: Math.round(myCost * 100) / 100,
+          myNet: Math.round((myRev - myCost) * 100) / 100,
+          rivals: rivals,
+          totalAiBuses: totalAiBuses
+        };
+      }
+
+      function computeStandings() {
+        var myPax = 0;
+        var aiPax = {};
+        state.aiList.forEach(function (ai) { aiPax[ai.id] = 0; });
+        var totalPax = 0;
+
+        ROUTES.forEach(function (r) {
+          var m = computeRouteMarket(r);
+          myPax += m.myPax;
+          totalPax += m.myPax;
+          m.rivals.forEach(function (rv) {
+            aiPax[rv.id] = (aiPax[rv.id] || 0) + rv.pax;
+            totalPax += rv.pax;
+          });
+        });
+
+        var denom = Math.max(1, totalPax);
+        var list = [{
+          id: "me", isMe: true, name: state.companyName, scope: "플레이어 운수사",
+          color: "#3182F6", cash: state.cash, lastNet: state.lastReport.net || 0,
+          fleet: {
+            N: state.buses.filter(function (b) { return b.grade === "N"; }).length,
+            H: state.buses.filter(function (b) { return b.grade === "H"; }).length,
+            P: state.buses.filter(function (b) { return b.grade === "P"; }).length,
+            total: state.buses.length
+          },
+          share: Math.round((myPax / denom) * 1000) / 10
+        }];
+
+        state.aiList.forEach(function (ai) {
+          var fs = aiFleetSummary(ai);
+          list.push({
+            id: ai.id, isMe: false, name: ai.name, scope: ai.scope,
+            color: ai.color, cash: ai.cash, lastNet: ai.lastNet || 0,
+            fleet: fs,
+            share: Math.round(((aiPax[ai.id] || 0) / denom) * 1000) / 10
+          });
+        });
+
+        list.sort(function (a, b) {
+          return b.share - a.share || b.cash - a.cash;
+        });
+        return list;
+      }
+
+      /* --------------------------------------------------------
+       * Player Actions
+       * -------------------------------------------------------- */
+      function buyOrLeaseBus(modelId, mode) {
+        if (state.buses.length >= state.garageCap) {
+          toast("차고지 한도(" + state.garageCap + "대)가 가득 찼습니다! 증축 후 도입해 주세요.");
+          return;
+        }
+        var m = getModel(modelId);
+        var upfront = mode === "buy" ? m.buy : m.leaseDep;
+        if (state.cash < upfront) {
+          toast("보유자금이 부족합니다.");
+          return;
+        }
+        state.cash = Math.round((state.cash - upfront) * 10) / 10;
+        state.buses.push({
+          uid: Date.now() + Math.floor(Math.random() * 99999),
+          modelId: m.id,
+          grade: m.grade,
+          name: m.name,
+          seats: m.seats,
+          range: m.range,
+          revMult: m.revMult,
+          appealMult: m.appealMult,
+          fuelRate: m.fuelRate,
+          own: mode,
+          buy: m.buy,
+          leaseMo: m.leaseMo,
+          maint: m.maint,
+          cond: 100,
+          routeId: null
+        });
+        state.logs.unshift(m.name + " 1대를 " + (mode === "buy" ? "구매" : "리스") + " 출고했습니다. (차고지 대기)");
+        toast(m.name + " 출고 완료! [관리] 탭에서 배차하세요.");
+        saveState();
+        render();
+      }
+
+      function expandGarage() {
+        var cost = Math.round((8.0 + Math.max(0, Math.round((state.garageCap - 15) / 10)) * 4.0) * 10) / 10;
+        if (state.cash < cost) {
+          toast("차고지 증축 자금이 부족합니다.");
+          return;
+        }
+        state.cash = Math.round((state.cash - cost) * 10) / 10;
+        state.garageCap += 10;
+        state.logs.unshift("차고지 수용 한도를 +10대 증축했습니다. (총 " + state.garageCap + "대)");
+        toast("차고지 한도가 " + state.garageCap + "대로 늘어났습니다!");
+        saveState();
+        render();
+      }
+
+      function openOffice(regionKey) {
+        var reg = REGIONS[regionKey];
+        if (!reg || state.offices[regionKey]) return;
+        if (state.cash < reg.officeCost) {
+          toast("영업소 개설 자금이 부족합니다.");
+          return;
+        }
+        state.cash = Math.round((state.cash - reg.officeCost) * 10) / 10;
+        state.offices[regionKey] = true;
+        state.rep = Math.min(100, state.rep + 2);
+        state.logs.unshift(reg.short + " 영업소를 개설했습니다. (수수료 -30% · 매력도 +10%)");
+        toast(reg.short + " 영업소 개설 완료!");
+        saveState();
+        render();
+      }
+
+      function repairCost(b) {
+        if (b.cond >= 100) return 0;
+        return Math.max(0.1, Math.round(((100 - b.cond) / 100) * b.maint * 2.0 * 10) / 10);
+      }
+
+      function repairBus(uid) {
+        var b = state.buses.find(function (x) { return x.uid === uid; });
+        if (!b) return;
+        var c = repairCost(b);
+        if (c <= 0 || state.cash < c) return;
+        state.cash = Math.round((state.cash - c) * 10) / 10;
+        b.cond = 100;
+        toast(b.name + " 정비 완료!");
+        saveState();
+        render();
+      }
+
+      function repairGrade(grade) {
+        var list = state.buses.filter(function (b) { return b.grade === grade; });
+        var tot = Math.round(list.reduce(function (s, b) { return s + repairCost(b); }, 0) * 10) / 10;
+        if (tot <= 0) { toast("정비할 차량이 없습니다."); return; }
+        if (state.cash < tot) { toast("정비 자금이 부족합니다."); return; }
+        state.cash = Math.round((state.cash - tot) * 10) / 10;
+        list.forEach(function (b) { b.cond = 100; });
+        toast(GRADE_META[grade].label + " 일괄 정비 완료 (-" + fmtEok(tot) + ")");
+        saveState();
+        render();
+      }
+
+      function releaseBus(uid) {
+        var idx = state.buses.findIndex(function (x) { return x.uid === uid; });
+        if (idx === -1) return;
+        var b = state.buses[idx];
+        if (b.own === "buy") {
+          var refund = Math.round(b.buy * 0.62 * (b.cond / 100) * 10) / 10;
+          state.cash = Math.round((state.cash + refund) * 10) / 10;
+          state.logs.unshift(b.name + " 매각 완료 (+" + fmtEok(refund) + ")");
+          toast("차량 매각 완료 (+" + fmtEok(refund) + ")");
+        } else {
+          state.logs.unshift(b.name + " 리스 반납 완료");
+          toast("리스 차량을 반납했습니다.");
+        }
+        state.buses.splice(idx, 1);
+        saveState();
+        render();
+      }
+
+      function releaseOneByGrade(grade) {
+        var list = state.buses.filter(function (b) { return b.grade === grade; });
+        if (list.length === 0) return;
+        var idle = list.filter(function (b) { return !b.routeId; }).sort(function (a, b) { return a.cond - b.cond; });
+        var target = idle.length > 0 ? idle[0] : list.slice().sort(function (a, b) { return a.cond - b.cond; })[0];
+        releaseBus(target.uid);
+      }
+
+      function assignBus(uid, routeId) {
+        var b = state.buses.find(function (x) { return x.uid === uid; });
+        if (!b) return;
+        if (routeId) {
+          var r = getRoute(routeId);
+          if (r && r.dist > b.range) {
+            toast("노선 거리가 차량 최대 운행거리(" + b.range + "km)를 초과합니다.");
+            return;
+          }
+        }
+        b.routeId = routeId || null;
+        saveState();
+        render();
+      }
+
+      function deployFromGrade(grade, mode) {
+        var targetId = ui.dispatchTargetByGrade[grade];
+        var r = getRoute(targetId);
+        if (!r) { toast("투입할 노선을 먼저 선택하세요."); return; }
+        var idleList = state.buses.filter(function (b) { return b.grade === grade && !b.routeId && r.dist <= b.range; });
+        if (idleList.length === 0) {
+          toast("투입 가능한 차고지 대기 차량이 없습니다.");
+          return;
+        }
+        var count = mode === "all" ? idleList.length : 1;
+        for (var i = 0; i < count; i++) {
+          idleList[i].routeId = r.id;
+        }
+        toast(GRADE_META[grade].short + " " + count + "대 → " + routeTitle(r) + " 배차 완료!");
+        saveState();
+        render();
+      }
+
+      function quickDeployToRoute(routeId) {
+        var r = getRoute(routeId);
+        if (!r) return;
+        var idle = state.buses.find(function (b) { return !b.routeId && r.dist <= b.range; });
+        if (!idle) {
+          toast("차고지 대기 차량이 없습니다. [도입] 탭에서 신차를 출고하세요.");
+          return;
+        }
+        idle.routeId = r.id;
+        toast(idle.name + " 1대 → " + routeTitle(r) + " 투입!");
+        saveState();
+        render();
+      }
+
+      function acquireCompetitor(aiId) {
+        var idx = state.aiList.findIndex(function (x) { return x.id === aiId; });
+        if (idx === -1) return;
+        var ai = state.aiList[idx];
+        if (ai.cash > 10.0) {
+          toast("보유자금 10.0억 이하 경쟁사만 M&A 인수가 가능합니다.");
+          return;
+        }
+        var fs = aiFleetSummary(ai);
+        var price = Math.max(8.0, Math.round((fs.total * 1.15 + Math.max(0, ai.cash) * 0.25) * 10) / 10);
+        if (state.cash < price) {
+          toast("인수 자금(" + fmtEok(price) + ")이 부족합니다.");
+          return;
+        }
+        state.cash = Math.round((state.cash - price) * 10) / 10;
+        if (state.buses.length + fs.total > state.garageCap) {
+          state.garageCap = state.buses.length + fs.total + 5;
+        }
+        Object.keys(ai.routeBuses).forEach(function (rid) {
+          var c = ai.routeBuses[rid];
+          var addBus = function (grade, modelId) {
+            var m = getModel(modelId);
+            state.buses.push({
+              uid: Date.now() + Math.floor(Math.random() * 999999),
+              modelId: m.id, grade: grade, name: m.name, seats: m.seats, range: m.range,
+              revMult: m.revMult, appealMult: m.appealMult, fuelRate: m.fuelRate,
+              own: "buy", buy: m.buy, leaseMo: m.leaseMo, maint: m.maint, cond: 82, routeId: rid
+            });
+          };
+          var i;
+          for (i = 0; i < (c.N || 0); i++) addBus("N", "n_std");
+          for (i = 0; i < (c.H || 0); i++) addBus("H", "h_std");
+          for (i = 0; i < (c.P || 0); i++) addBus("P", "p_std");
+        });
+        state.rep = Math.min(100, state.rep + 4);
+        state.aiList.splice(idx, 1);
+        state.events.unshift({
+          title: "🤝 " + ai.name + " 인수합병(M&A) 완료!",
+          desc: fmtEok(price) + "에 " + ai.name + "을(를) 인수해 차량 " + fs.total + "대와 운행 노선을 흡수했습니다."
+        });
+        if (state.events.length > 4) state.events.pop();
+        state.logs.unshift(ai.name + " 인수합병 완료 (-" + fmtEok(price) + ", 차량 +" + fs.total + "대)");
+        closeModal("detailModal");
+        toast(ai.name + " 인수합병 완료!");
+        saveState();
+        render();
+      }
+
+      /* --------------------------------------------------------
+       * Turn Engine (Equal Player & AI Economics)
+       * -------------------------------------------------------- */
+      function nextTurn() {
+        try {
+          if (state.gameOver) return;
+          state.month += 1;
+          var season = getSeason(state.month);
+          var newEvents = [];
+
+          // Monthly random market events (balanced positive & negative)
+          state.fuelMult = 1.0;
+          state.crewMult = 1.0;
+          state.maintMult = 1.0;
+          state.rtMult = 1.0;
+          state.railShockOrigin = null;
+          state.boomOrigin = null;
+
+          var roll = Math.random();
+          if (roll < 0.22) {
+            var boomOrg = ["SEO", "CEN", "DSE", "MET"][Math.floor(Math.random() * 4)];
+            state.boomOrigin = boomOrg;
+            newEvents.push({ title: "🎉 " + REGIONS[boomOrg].short + "권 관광·축제 특수", desc: "행사 방문객 증가로 " + REGIONS[boomOrg].short + " 출발 노선 수요가 +16% 증가했습니다." });
+          } else if (roll < 0.38) {
+            state.fuelMult = 0.88;
+            newEvents.push({ title: "🛢️ 경유가 안정세", desc: "국제 유가 하락으로 이번 달 유류비가 12% 절감됩니다." });
+          } else if (roll < 0.54) {
+            state.fuelMult = 1.15;
+            newEvents.push({ title: "⛽ 유류비 소폭 상승", desc: "국제 유가 상승으로 유류·통행료가 15% 올랐습니다." });
+          } else if (roll < 0.68) {
+            var railOrg = Math.random() < 0.5 ? "SEO" : "CEN";
+            state.railShockOrigin = railOrg;
+            newEvents.push({ title: "🚄 KTX·SRT 할인 프로모션 (" + REGIONS[railOrg].short + ")", desc: "철도 할인 행사로 해당 권역 수요가 14% 줄었습니다." });
+          } else if (roll < 0.78) {
+            state.rtMult = 0.93;
+            newEvents.push({ title: "🚧 주말 고속도로 정체", desc: "도로 정체로 차량 회전율이 7% 감소했습니다." });
+          } else if (roll < 0.86) {
+            state.crewMult = 1.10;
+            newEvents.push({ title: "💼 노조 임금 협상 타결", desc: "기사 처우 개선으로 이번 달 인건비가 10% 상승했습니다." });
+          } else {
+            newEvents.push({ title: "📅 " + season.label + " (" + season.tag + ")", desc: season.peak ? "성수기 여행·귀성객이 몰리며 탑승률이 호조를 보이고 있습니다." : "계절 수요 흐름에 따라 안정적인 영업이 이어지고 있습니다." });
+          }
+
+          // Player Monthly Settlement
+          var totRev = 0, charterRev = 0, totFuelToll = 0, totCrew = 0, totMaint = 0, totLease = 0, totBreakdown = 0;
+          var totPax = 0, totCap = 0;
+
+          ROUTES.forEach(function (r) {
+            var m = computeRouteMarket(r);
+            if (m.myBuses.length === 0) return;
+            var hasOffice = !!(state.offices && state.offices[r.origin]);
+            totCap += m.mySupply;
+            totPax += m.myPax;
+
+            var remPax = m.myPax;
+            m.myBuses.forEach(function (b) {
+              var cap = b.seats * m.rt * 2;
+              var sharePax = m.mySupply > 0 ? Math.min(cap, Math.round(m.myPax * (cap / m.mySupply))) : 0;
+              var px = Math.min(sharePax, remPax);
+              remPax = Math.max(0, remPax - px);
+
+              totRev += (px * getFareByGrade(r, b.grade) * (b.revMult || 1.0)) / 100000000;
+              var vc = calcBusVarCost(r, m.rt, b.grade, b.seats, px, b.fuelRate, b.maint, b.own, b.leaseMo, hasOffice);
+              totFuelToll += vc.fuelToll;
+              totCrew += vc.crew;
+              totMaint += vc.maint;
+              totLease += vc.lease;
+
+              var wear = Math.max(3, Math.min(6, Math.round(2.5 + r.dist / 120)));
+              b.cond = Math.max(10, b.cond - wear);
+
+              if (b.cond < 55 && Math.random() < 0.16) {
+                var fix = Math.round((0.3 + Math.random() * 0.4) * 10) / 10;
+                totBreakdown += fix;
+                state.rep = Math.max(10, state.rep - 2);
+                newEvents.push({ title: "⚠️ " + b.name + " 노상 고장", desc: "컨디션 저하(55% 미만)로 긴급 수리비 " + fmtEok(fix) + " 및 명성 -2점 피해가 발생했습니다." });
+              }
+            });
+          });
+
+          // Idle garage buses + peak charter bonus
+          var idleBuses = state.buses.filter(function (b) { return !b.routeId; });
+          idleBuses.forEach(function (b) {
+            totMaint += b.maint * 0.25;
+            if (b.own === "lease") totLease += b.leaseMo;
+          });
+          if (idleBuses.length > 0 && season.peak) {
+            charterRev = Math.min(2.8, Math.round(idleBuses.length * 0.45 * 10) / 10);
+            totRev += charterRev;
+            newEvents.unshift({ title: "🚌 성수기 전세버스 임시 대절 (+" + fmtEok(charterRev) + ")", desc: "차고지 대기 차량 " + idleBuses.length + "대가 임시 대절에 투입되어 부가 수익을 올렸습니다." });
+          }
+
+          var officeCnt = Object.keys(state.offices).filter(function (k) { return state.offices[k]; }).length;
+          var hqCost = 0.95 + (state.buses.length * 0.06) + (officeCnt * 0.10);
+          var totExp = totFuelToll + totCrew + totMaint + totLease + hqCost + totBreakdown;
+          var net = Math.round((totRev - totExp) * 10) / 10;
+          var lf = totCap > 0 ? Math.min(100, Math.round((totPax / totCap) * 100)) : 0;
+
+          state.cash = Math.round((state.cash + net) * 10) / 10;
+          state.rep = Math.max(10, Math.min(100, state.rep + (net >= 0 ? 0.3 : -0.3)));
+
+          state.lastReport = {
+            label: fmtDate(state.month),
+            rev: Math.round(totRev * 10) / 10,
+            charter: charterRev,
+            fuelToll: Math.round(totFuelToll * 10) / 10,
+            crew: Math.round(totCrew * 10) / 10,
+            maint: Math.round(totMaint * 10) / 10,
+            lease: Math.round(totLease * 10) / 10,
+            hq: Math.round(hqCost * 10) / 10,
+            breakdown: Math.round(totBreakdown * 10) / 10,
+            pax: totPax,
+            lf: lf,
+            net: net
+          };
+
+          state.history.push({
+            label: fmtDate(state.month).replace("년차 ", ".").replace("월", ""),
+            rev: state.lastReport.rev,
+            exp: Math.round(totExp * 10) / 10,
+            net: net
+          });
+          if (state.history.length > 12) state.history.shift();
+
+          // AI Competitors Turn (EXACT SAME formula & strictly real fleet counts!)
+          var hotRoutes = ROUTES.filter(function (r) {
+            return state.buses.some(function (b) { return b.routeId === r.id; });
+          });
+
+          for (var aiIdx = state.aiList.length - 1; aiIdx >= 0; aiIdx--) {
+            var ai = state.aiList[aiIdx];
+            var aiRev = 0;
+            var aiVarCost = 0;
+            var fsBefore = aiFleetSummary(ai);
+
+            ROUTES.forEach(function (r) {
+              var alloc = ai.routeBuses && ai.routeBuses[r.id];
+              if (!alloc) return;
+              var cnt = (alloc.N || 0) + (alloc.H || 0) + (alloc.P || 0);
+              if (cnt <= 0) return;
+
+              var m = computeRouteMarket(r);
+              var rv = m.rivals.find(function (x) { return x.id === ai.id; });
+              var rvPax = rv ? rv.pax : 0;
+              var rvSup = rv ? rv.supply : 1;
+
+              ["N", "H", "P"].forEach(function (g) {
+                var gCnt = alloc[g] || 0;
+                if (gCnt <= 0) return;
+                var gSeats = getSeatsByGrade(g);
+                var gCap = gCnt * gSeats * m.rt * 2;
+                var gPax = Math.min(gCap, Math.round(rvPax * (gCap / Math.max(1, rvSup))));
+                var gFare = getFareByGrade(r, g);
+                aiRev += (gPax * gFare * GRADE_META[g].mult) / 100000000;
+                aiVarCost += calcBusVarCost(r, m.rt, g, gSeats, gPax, getFuelRateByGrade(g), getMaintBaseByGrade(g), "buy", 0, false).total * (gCnt > 0 ? 1 : 0);
+              });
+            });
+
+            var aiHq = 0.95 + (fsBefore.total * 0.06);
+            var aiNet = Math.round((aiRev - aiVarCost - aiHq) * 10) / 10;
+            ai.lastNet = aiNet;
+            ai.cash = Math.round((ai.cash + aiNet) * 10) / 10;
+
+            if (aiNet < 0) {
+              ai.logs.unshift(fmtDate(state.month) + ": 월 " + fmtEok(aiNet, true) + " 적자");
+            }
+
+            // AI Expansion (healthy cash >= 30억)
+            if (ai.cash >= 30.0 && Math.random() < 0.25) {
+              var allowedRoutes = hotRoutes.filter(function (r) {
+                return !ai.allowedOrigins || ai.allowedOrigins.indexOf(r.origin) !== -1;
+              });
+              if (allowedRoutes.length > 0) {
+                var pickR = allowedRoutes[Math.floor(Math.random() * allowedRoutes.length)];
+                var pickG = ai.cash >= 45 ? (Math.random() < 0.4 ? "P" : "H") : "N";
+                var cost = pickG === "P" ? 2.7 : pickG === "H" ? 2.1 : 1.6;
+                ai.cash = Math.round((ai.cash - cost) * 10) / 10;
+                if (!ai.routeBuses[pickR.id]) ai.routeBuses[pickR.id] = { N: 0, H: 0, P: 0 };
+                ai.routeBuses[pickR.id][pickG] += 1;
+                ai.logs.unshift(fmtDate(state.month) + ": " + routeTitle(pickR) + " " + GRADE_META[pickG].short + " 1대 증차");
+              }
+            }
+
+            // AI Restructuring (cash < 20억)
+            if (ai.cash < 20.0 && fsBefore.total > 4) {
+              var rKeys = Object.keys(ai.routeBuses);
+              for (var rk = 0; rk < rKeys.length; rk++) {
+                var c = ai.routeBuses[rKeys[rk]];
+                if (c.N > 0) { c.N -= 1; ai.cash = Math.round((ai.cash + 1.4) * 10) / 10; break; }
+                if (c.H > 0) { c.H -= 1; ai.cash = Math.round((ai.cash + 1.5) * 10) / 10; break; }
+                if (c.P > 0) { c.P -= 1; ai.cash = Math.round((ai.cash + 1.7) * 10) / 10; break; }
+              }
+              ai.logs.unshift(fmtDate(state.month) + ": 자금 확보를 위해 유휴 차량 1대 매각(+1.4억)");
+            }
+
+            if (ai.logs.length > 6) ai.logs.length = 6;
+
+            // AI Bankruptcy
+            if (ai.cash < -5.0) {
+              newEvents.push({ title: "📉 " + ai.name + " 파산 퇴출", desc: "누적 적자로 " + ai.name + "이(가) 운송면허를 반납했습니다." });
+              state.logs.unshift("경쟁사 " + ai.name + " 파산 퇴출");
+              state.aiList.splice(aiIdx, 1);
+            }
+          }
+
+          // Late-entrant AI (DSE & MET only)
+          if (state.month >= 5 && (state.month - state.lastLateEntryMonth) >= 6 && state.aiList.length < 13 && Math.random() < 0.25) {
+            var existingIds = state.aiList.map(function (a) { return a.id; });
+            var avail = AI_LATE_POOL.filter(function (x) { return existingIds.indexOf(x.id) === -1; });
+            if (avail.length > 0) {
+              var picked = avail[Math.floor(Math.random() * avail.length)];
+              var newAi = {
+                id: picked.id,
+                name: picked.name,
+                scope: "동서울·수도권 전담",
+                allowedOrigins: ["DSE", "MET"],
+                color: picked.color,
+                cash: picked.cash,
+                rep: picked.rep,
+                lastNet: 0,
+                routeBuses: buildAiRouteBuses(picked.totalTarget, picked.routeIds, { N: 0.5, H: 0.4, P: 0.1 }),
+                logs: [fmtDate(state.month) + ": 동서울·수도권(DSE/MET) 전담 운수사로 신규 진입"]
+              };
+              state.aiList.push(newAi);
+              state.lastLateEntryMonth = state.month;
+              newEvents.push({ title: "🆕 신생 운수사 '" + newAi.name + "' 진입", desc: "동서울·수도권(DSE/MET) 전담으로 신규 취항했습니다." });
+            }
+          }
+
+          state.events = newEvents.slice(0, 3);
+          state.logs.unshift(fmtDate(state.month) + " 결산: 순이익 " + fmtEok(net, true) + " (보유자금 " + fmtEok(state.cash) + ")");
+          if (state.logs.length > 20) state.logs.pop();
+
+          // Bankruptcy & Reverse M&A checks
+          if (state.cash < -15.0) {
+            state.gameOver = { title: "💥 최종 부도 및 면허 취소", desc: "보유자금이 -15.0억 미만으로 내려가 운송면허가 취소되었습니다. 총 " + state.month + "개월 운영했습니다." };
+          }
+
+          if (state.cash <= 10.0) state.lowCashMonths += 1;
+          else state.lowCashMonths = 0;
+
+          saveState();
+          render();
+
+          if (!state.gameOver && state.lowCashMonths >= 3) {
+            var buyers = state.aiList.filter(function (a) { return a.cash >= 25.0; });
+            if (buyers.length > 0) {
+              var buyer = buyers[Math.floor(Math.random() * buyers.length)];
+              openIncomingMaModal(buyer);
+            }
+          }
+        } catch (err) {
+          showErrorPanel("결산 처리 오류", err && err.stack ? err.stack : String(err));
+        }
+      }
+
+      /* --------------------------------------------------------
+       * Modals
+       * -------------------------------------------------------- */
+      function openMyCompanyModal() {
+        var isFree = state.renameCount === 0;
+        var html =
+          "<div class='modal-head'>" +
+            "<div><span class='badge b-seo'>내 운수사</span><h3 style='font-size:19px; font-weight:800; margin-top:4px;'>" + state.companyName + "</h3></div>" +
+            "<button type='button' class='close-x' onclick='window.EBT.closeModal(\"detailModal\")'>✕</button>" +
+          "</div>" +
+          "<div class='card' style='background:#F9FAFB; margin-bottom:12px;'>" +
+            "<div style='display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;'>" +
+              "<strong style='font-size:13px;'>사명 변경</strong>" +
+              "<span class='badge " + (isFree ? "b-cen" : "b-dse") + "'>" + (isFree ? "첫 1회 무료" : "2.0억 · 명성 -10") + "</span>" +
+            "</div>" +
+            "<div style='display:flex; gap:8px;'>" +
+              "<input id='renameInput' class='txt-inp' maxlength='16' value='" + state.companyName + "' />" +
+              "<button type='button' class='btn btn-blue' style='white-space:nowrap;' onclick='window.EBT.renameCompany()'>변경</button>" +
+            "</div>" +
+          "</div>" +
+          "<div class='g3 spec'>" +
+            "<div><div class='spec-l'>보유자금</div><div class='spec-v'>" + fmtEok(state.cash) + "</div></div>" +
+            "<div><div class='spec-l'>보유차량</div><div class='spec-v'>" + state.buses.length + "/" + state.garageCap + "대</div></div>" +
+            "<div><div class='spec-l'>명성</div><div class='spec-v'>" + Math.round(state.rep) + "점</div></div>" +
+          "</div>";
+        document.getElementById("detailModalBody").innerHTML = html;
+        openModal("detailModal");
+      }
+
+      function openAiModal(aiId) {
+        var ai = state.aiList.find(function (x) { return x.id === aiId; });
+        if (!ai) return;
+        var fs = aiFleetSummary(ai);
+        var canBuy = ai.cash <= 10.0;
+        var buyout = Math.max(8.0, Math.round((fs.total * 1.15 + Math.max(0, ai.cash) * 0.25) * 10) / 10);
+        var routeRows = Object.keys(ai.routeBuses).map(function (rid) {
+          var c = ai.routeBuses[rid];
+          var tot = (c.N || 0) + (c.H || 0) + (c.P || 0);
+          if (tot <= 0) return "";
+          var r = getRoute(rid);
+          if (!r) return "";
+          return "<div style='display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid #F2F4F6; font-size:12.5px;'><span>" + routeTitle(r) + "</span><strong>" + tot + "대 (일" + (c.N || 0) + "/우" + (c.H || 0) + "/프" + (c.P || 0) + ")</strong></div>";
+        }).join("");
+
+        var html =
+          "<div class='modal-head'>" +
+            "<div><span class='badge " + (ai.allowedOrigins ? "b-dse" : "b-gray") + "'>" + ai.scope + "</span>" +
+              (canBuy ? " <span class='badge b-red'>M&amp;A 가능</span>" : "") +
+              "<h3 style='font-size:19px; font-weight:800; margin-top:4px; color:" + ai.color + ";'>" + ai.name + "</h3></div>" +
+            "<button type='button' class='close-x' onclick='window.EBT.closeModal(\"detailModal\")'>✕</button>" +
+          "</div>" +
+          "<div class='g3 spec'>" +
+            "<div><div class='spec-l'>보유자금</div><div class='spec-v' style='color:" + (canBuy ? "#F04452" : "#191F28") + ";'>" + fmtEok(ai.cash) + "</div></div>" +
+            "<div><div class='spec-l'>직전 월 순수익</div><div class='spec-v' style='color:" + (ai.lastNet >= 0 ? "#3182F6" : "#F04452") + ";'>" + fmtEok(ai.lastNet, true) + "</div></div>" +
+            "<div><div class='spec-l'>보유 기단</div><div class='spec-v'>" + fs.total + "대</div></div>" +
+          "</div>" +
+          "<div style='font-size:12px; color:#6B7684; margin-bottom:10px;'>일반 " + fs.N + "대 · 우등 " + fs.H + "대 · 프리미엄 " + fs.P + "대</div>" +
+          "<div style='max-height:160px; overflow-y:auto; margin-bottom:12px;'>" + (routeRows || "운행 노선 없음") + "</div>" +
+          (canBuy
+            ? "<button type='button' class='btn btn-blue' style='width:100%;' onclick='window.EBT.acquireCompetitor(\"" + ai.id + "\")' " + (state.cash < buyout ? "disabled" : "") + ">🤝 인수합병 실행 (" + fmtEok(buyout) + ")</button>"
+            : "<div style='text-align:center; font-size:12px; color:#8B95A1; background:#F9FAFB; padding:10px; border-radius:10px;'>보유자금 10.0억 이하일 때 M&amp;A 인수가 가능합니다.</div>");
+
+        document.getElementById("detailModalBody").innerHTML = html;
+        openModal("detailModal");
+      }
+
+      function openIncomingMaModal(buyer) {
+        var offer = Math.max(15.0, Math.round((state.buses.length * 2.1 + Math.max(0, state.cash) * 0.4 + 10.0) * 10) / 10);
+        document.getElementById("incomingMaBody").innerHTML =
+          "<div class='modal-head'><strong style='font-size:17px; color:#F04452;'>🚨 역 M&amp;A 인수 제안</strong></div>" +
+          "<div class='warn-box' style='margin-bottom:12px;'><strong>보유자금 " + fmtEok(state.cash) + " (" + state.lowCashMonths + "개월 연속 10.0억 이하)</strong>" +
+          buyer.name + "이(가) <b>" + fmtEok(offer) + "</b>에 인수 제안을 보내왔습니다.</div>" +
+          "<div class='g2'>" +
+            "<button type='button' class='btn btn-gray' onclick='window.EBT.rejectReverseMa()'>거절 (명성 -8)</button>" +
+            "<button type='button' class='btn btn-danger' onclick='window.EBT.acceptReverseMa(\"" + buyer.name + "\", " + offer + ")'>매각 수락</button>" +
+          "</div>";
+        openModal("incomingMaModal");
+      }
+
+      /* --------------------------------------------------------
+       * Renderers for 5 Tabs
+       * -------------------------------------------------------- */
+      function renderRoutesTab() {
+        var list = ROUTES.filter(function (r) {
+          if (ui.regionFilter === "ACTIVE") return state.buses.some(function (b) { return b.routeId === r.id; });
+          if (ui.regionFilter === "ALL") return true;
+          return r.origin === ui.regionFilter;
+        });
+
+        var chips = [
+          { k: "ALL", label: "전체 (" + ROUTES.length + ")" },
+          { k: "ACTIVE", label: "운행중" },
+          { k: "SEO", label: "서울경부 (SEO)" },
+          { k: "CEN", label: "센트럴시티 (CEN)" },
+          { k: "DSE", label: "동서울 (DSE)" },
+          { k: "MET", label: "수도권 (MET)" }
+        ].map(function (c) {
+          return "<button type='button' class='chip " + (ui.regionFilter === c.k ? "active" : "") + "' onclick='window.EBT.setRegion(\"" + c.k + "\")'>" + c.label + "</button>";
+        }).join("");
+
+        var cards = list.map(function (r) {
+          var m = computeRouteMarket(r);
+          var reg = REGIONS[r.origin];
+          var hasOffice = !!(state.offices && state.offices[r.origin]);
+          var segs = "<div class='ms-seg' style='width:" + m.myShare + "%; background:#3182F6;'></div>" +
+            m.rivals.map(function (rv) {
+              return "<div class='ms-seg' style='width:" + rv.share + "%; background:" + rv.color + ";'></div>";
+            }).join("");
+
+          var pnlHtml = m.myBuses.length > 0
+            ? "<div class='pnl-box " + (m.myNet >= 0 ? "pnl-plus" : "pnl-minus") + "'>" +
+                "<span>내 차량 " + m.myBuses.length + "대 · 탑승률 " + m.myOcc + "% · 경쟁 " + m.totalAiBuses + "대</span>" +
+                "<strong>월 " + fmtEok(m.myNet, true) + "</strong>" +
+              "</div>"
+            : "<div class='pnl-box pnl-idle'><span>미배차 · 경쟁사 " + m.totalAiBuses + "대 운행중</span><strong>점유율 0.0%</strong></div>";
+
+          return "<div class='card'>" +
+            "<div class='rt-top'>" +
+              "<div>" +
+                "<span class='badge " + reg.badge + "'>" + routeBadgeText(r) + "</span>" +
+                (hasOffice ? " <span class='badge b-seo'>영업소</span>" : "") +
+                "<div class='rt-name'>" + routeTitle(r) + "</div>" +
+                "<div class='rt-meta'>" + r.dist + "km · 월 수요 " + (m.totalDemand / 10000).toFixed(1) + "만명 · 월 " + m.rt + "회 왕복</div>" +
+              "</div>" +
+              "<button type='button' class='btn btn-soft' style='padding:7px 11px; font-size:12px;' onclick='window.EBT.quickDeploy(\"" + r.id + "\")'>+ 대기차량 투입</button>" +
+            "</div>" +
+            "<div class='fare-strip'>" +
+              "<div><span>일반 (1.00x)</span><strong>" + fmtWon(r.fareN) + "</strong></div>" +
+              "<div><span>우등 (1.20x)</span><strong>" + fmtWon(r.fareH) + "</strong></div>" +
+              "<div><span>프리미엄 (1.44x)</span><strong>" + fmtWon(r.fareP) + "</strong></div>" +
+            "</div>" +
+            "<div class='ms-bar'>" + segs + "</div>" +
+            pnlHtml +
+          "</div>";
+        }).join("");
+
+        return "<div class='stack'><div class='chips'>" + chips + "</div>" + (cards || "<div class='card' style='text-align:center; color:#8B95A1;'>운행 중인 노선이 없습니다.</div>") + "</div>";
+      }
+
+      function renderAcquireTab() {
+        var expandCost = Math.round((8.0 + Math.max(0, Math.round((state.garageCap - 15) / 10)) * 4.0) * 10) / 10;
+        var isFull = state.buses.length >= state.garageCap;
+
+        var headerCard =
+          "<div class='card' style='display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;'>" +
+            "<div><strong style='font-size:14.5px;'>차고지 수용 한도</strong><div style='font-size:12px; color:#6B7684;'>현재 " + state.buses.length + " / " + state.garageCap + "대 보유 중</div></div>" +
+            "<button type='button' class='btn btn-soft' onclick='window.EBT.expandGarage()' " + (state.cash < expandCost ? "disabled" : "") + ">+10대 증축 (" + fmtEok(expandCost) + ")</button>" +
+          "</div>";
+
+        var cards = BUS_MODELS.map(function (m) {
+          var gm = GRADE_META[m.grade];
+          return "<div class='card'>" +
+            "<div style='display:flex; justify-content:space-between; align-items:flex-start; gap:8px;'>" +
+              "<div><span class='badge' style='background:" + gm.bg + "; color:" + gm.color + ";'>" + m.tag + "</span><div style='font-size:16px; font-weight:800; margin-top:4px;'>" + m.name + "</div></div>" +
+              "<div style='text-align:right;'><div style='font-size:11px; color:#8B95A1;'>구매가</div><strong style='font-size:15px;' class='num'>" + fmtEok(m.buy) + "</strong></div>" +
+            "</div>" +
+            "<div class='g3 spec'>" +
+              "<div><div class='spec-l'>좌석</div><div class='spec-v'>" + m.seats + "석</div></div>" +
+              "<div><div class='spec-l'>최대거리</div><div class='spec-v'>" + m.range + "km</div></div>" +
+              "<div><div class='spec-l'>월 리스료</div><div class='spec-v'>" + fmtEok(m.leaseMo) + "</div></div>" +
+            "</div>" +
+            "<div class='g2'>" +
+              "<button type='button' class='btn btn-soft' onclick='window.EBT.buyBus(\"" + m.id + "\",\"lease\")' " + (isFull || state.cash < m.leaseDep ? "disabled" : "") + ">리스 (보증금 " + fmtEok(m.leaseDep) + ")</button>" +
+              "<button type='button' class='btn btn-blue' onclick='window.EBT.buyBus(\"" + m.id + "\",\"buy\")' " + (isFull || state.cash < m.buy ? "disabled" : "") + ">구매 (" + fmtEok(m.buy) + ")</button>" +
+            "</div>" +
+          "</div>";
+        }).join("");
+
+        return "<div class='stack'>" + headerCard + cards + "</div>";
+      }
+
+      function renderManageTab() {
+        var grades = ["N", "H", "P"];
+        var html = grades.map(function (g) {
+          var gm = GRADE_META[g];
+          var list = state.buses.filter(function (b) { return b.grade === g; });
+          var idle = list.filter(function (b) { return !b.routeId; });
+          var running = list.length - idle.length;
+          var avgCond = list.length > 0 ? Math.round(list.reduce(function (s, b) { return s + b.cond; }, 0) / list.length) : 100;
+          var condCol = avgCond >= 70 ? "#3182F6" : avgCond >= 55 ? "#F59E0B" : "#F04452";
+          var repCost = Math.round(list.reduce(function (s, b) { return s + repairCost(b); }, 0) * 10) / 10;
+
+          var opts = ROUTES.map(function (r) {
+            return "<option value='" + r.id + "' " + (ui.dispatchTargetByGrade[g] === r.id ? "selected" : "") + ">" + routeTitle(r) + " (" + r.dist + "km)</option>";
+          }).join("");
+
+          var exp = !!ui.expandedGrade[g];
+          var detailHtml = "";
+          if (exp && list.length > 0) {
+            detailHtml = "<div style='margin-top:10px; padding-top:10px; border-top:1px solid #F2F4F6; display:flex; flex-direction:column; gap:8px;'>" +
+              list.map(function (b, idx) {
+                var rOpts = "<option value=''>🅿️ 차고지 대기</option>" + ROUTES.filter(function (r) { return r.dist <= b.range; }).map(function (r) {
+                  return "<option value='" + r.id + "' " + (b.routeId === r.id ? "selected" : "") + ">" + routeTitle(r) + "</option>";
+                }).join("");
+                var rc = repairCost(b);
+                return "<div style='background:#F9FAFB; border-radius:12px; padding:10px; font-size:12px;'>" +
+                  "<div style='display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;'>" +
+                    "<strong>" + b.name + " #" + (idx + 1) + " (" + b.cond + "%)</strong>" +
+                    "<div style='display:flex; gap:4px;'>" +
+                      "<button type='button' class='btn btn-soft' style='padding:4px 8px; font-size:11px;' onclick='window.EBT.repairBus(" + b.uid + ")' " + (rc <= 0 || state.cash < rc ? "disabled" : "") + ">정비</button>" +
+                      "<button type='button' class='btn btn-danger-ghost' style='padding:4px 8px; font-size:11px;' onclick='window.EBT.releaseBus(" + b.uid + ")'>" + (b.own === "buy" ? "매각" : "반납") + "</button>" +
+                    "</div>" +
+                  "</div>" +
+                  "<select class='sel' style='padding:6px 8px; font-size:12px;' onchange='window.EBT.assignBus(" + b.uid + ", this.value)'>" + rOpts + "</select>" +
+                "</div>";
+              }).join("") +
+            "</div>";
+          }
+
+          return "<div class='card'>" +
+            "<div style='display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;'>" +
+              "<div><span class='badge' style='background:" + gm.bg + "; color:" + gm.color + ";'>" + gm.label + "</span><div style='font-size:15.5px; font-weight:800; margin-top:4px;'>총 " + list.length + "대 (운행 " + running + " / 대기 " + idle.length + ")</div></div>" +
+              "<div style='display:flex; gap:6px;'>" +
+                "<button type='button' class='btn btn-danger-ghost' onclick='window.EBT.releaseOneByGrade(\"" + g + "\")' " + (list.length === 0 ? "disabled" : "") + ">1대 정리</button>" +
+                "<button type='button' class='btn btn-gray' style='padding:6px 10px; font-size:12px;' onclick='window.EBT.toggleGrade(\"" + g + "\")'>개별 차량 " + (exp ? "▴" : "▾") + "</button>" +
+              "</div>" +
+            "</div>" +
+            "<div style='display:flex; justify-content:space-between; font-size:12px; margin-top:8px;'><span>평균 컨디션</span><strong style='color:" + condCol + ";'>" + avgCond + "%</strong></div>" +
+            "<div class='prog'><div class='prog-fill' style='width:" + avgCond + "%; background:" + condCol + ";'></div></div>" +
+            "<select class='sel' style='margin-bottom:8px;' onchange='window.EBT.setDispatchTarget(\"" + g + "\", this.value)'>" + opts + "</select>" +
+            "<div class='g3'>" +
+              "<button type='button' class='btn btn-soft' onclick='window.EBT.deployGrade(\"" + g + "\",\"one\")' " + (idle.length === 0 ? "disabled" : "") + ">1대 배차</button>" +
+              "<button type='button' class='btn btn-blue' onclick='window.EBT.deployGrade(\"" + g + "\",\"all\")' " + (idle.length === 0 ? "disabled" : "") + ">전체 배차</button>" +
+              "<button type='button' class='btn btn-gray' onclick='window.EBT.repairGrade(\"" + g + "\")' " + (repCost <= 0 ? "disabled" : "") + ">일괄정비 (" + fmtEok(repCost) + ")</button>" +
+            "</div>" +
+            detailHtml +
+          "</div>";
+        }).join("");
+
+        return "<div class='stack'>" + html + "</div>";
+      }
+
+      function renderMgmtTab() {
+        var standings = computeStandings();
+        var gameOverHtml = state.gameOver
+          ? "<div class='navy-card' style='border:2px solid #FFB800;'><strong>" + state.gameOver.title + "</strong><p style='font-size:13px; color:#D1D6DB; margin:8px 0 12px;'>" + state.gameOver.desc + "</p><button type='button' class='btn btn-blue' style='width:100%;' onclick='window.EBT.resetGame()'>새 게임 시작</button></div>"
+          : "";
+
+        var eventsHtml = "<div class='ice-card'>" + state.events.map(function (e) {
+          return "<div class='ev-item'><strong>" + e.title + "</strong><p>" + e.desc + "</p></div>";
+        }).join("") + "</div>";
+
+        var officeCards = Object.keys(REGIONS).map(function (k) {
+          var reg = REGIONS[k];
+          var owned = !!state.offices[k];
+          return "<div class='office-box " + (owned ? "owned" : "") + "'>" +
+            "<div><span class='badge " + reg.badge + "'>" + reg.short + "</span><div style='font-size:11.5px; color:#4E5968; margin-top:6px;'>터미널비 -30% · 매력도 +10%</div></div>" +
+            (owned
+              ? "<div style='font-size:11.5px; font-weight:700; color:#1B64DA; text-align:center; padding:6px 0; background:#E8F3FF; border-radius:8px;'>✓ 운영 중</div>"
+              : "<button type='button' class='btn btn-soft' style='padding:7px; font-size:12px;' onclick='window.EBT.openOffice(\"" + k + "\")' " + (state.cash < reg.officeCost ? "disabled" : "") + ">개설 (" + fmtEok(reg.officeCost) + ")</button>") +
+          "</div>";
+        }).join("");
+
+        var rankRows = standings.map(function (s, idx) {
+          var canBuy = !s.isMe && s.cash <= 10.0;
+          var click = s.isMe ? "window.EBT.openMyCompany()" : "window.EBT.openAi(\"" + s.id + "\")";
+          return "<div class='rank-row " + (s.isMe ? "me" : "") + "' onclick='" + click + "'>" +
+            "<div style='display:flex; align-items:center; gap:10px;'>" +
+              "<strong style='width:18px; color:" + (idx === 0 ? "#3182F6" : "#8B95A1") + ";'>" + (idx + 1) + "</strong>" +
+              "<div>" +
+                "<div style='font-size:13.5px; font-weight:800;'><span style='color:" + s.color + ";'>●</span> " + s.name +
+                  (s.scope.indexOf("전담") !== -1 ? " <span class='badge b-dse'>DSE·MET 전담</span>" : "") +
+                  (canBuy ? " <span class='badge b-red'>M&amp;A 가능</span>" : "") +
+                "</div>" +
+                "<div style='font-size:11px; color:#6B7684;'>기단 " + s.fleet.total + "대(일" + s.fleet.N + "/우" + s.fleet.H + "/프" + s.fleet.P + ") · 자금 <strong style='color:" + (s.cash <= 10.0 ? "#F04452" : "#191F28") + ";'>" + fmtEok(s.cash) + "</strong> · 직전월 <strong style='color:" + (s.lastNet >= 0 ? "#3182F6" : "#F04452") + ";'>" + fmtEok(s.lastNet, true) + "</strong></div>" +
+              "</div>" +
+            "</div>" +
+            "<div style='text-align:right;'><strong class='num' style='font-size:14px; color:" + (s.isMe ? "#3182F6" : "#191F28") + ";'>" + s.share.toFixed(1) + "%</strong></div>" +
+          "</div>";
+        }).join("");
+
+        return "<div class='stack'>" +
+          gameOverHtml +
+          eventsHtml +
+          "<div class='card'><h3 class='sec-title' style='margin-bottom:8px;'>🏢 권역별 지역 영업소</h3><div class='g2'>" + officeCards + "</div></div>" +
+          "<div class='card'><div class='sec-head' style='margin-bottom:6px;'><h3 class='sec-title'>🏆 업계 순위 및 보유자금</h3><span class='sec-sub'>" + standings.length + "개사 경쟁</span></div>" + rankRows + "</div>" +
+        "</div>";
+      }
+
+      function renderFinanceTab() {
+        var rep = state.lastReport;
+        var routeStats = ROUTES.map(function (r) {
+          var m = computeRouteMarket(r);
+          return { r: r, m: m };
+        }).filter(function (x) { return x.m.myBuses.length > 0; });
+
+        var topProfit = routeStats.slice().sort(function (a, b) { return b.m.myNet - a.m.myNet; }).slice(0, 5);
+        var watchLoss = routeStats.filter(function (x) { return x.m.myNet < 0; }).sort(function (a, b) { return a.m.myNet - b.m.myNet; }).slice(0, 5);
+
+        var topHtml = topProfit.length > 0
+          ? topProfit.map(function (x) {
+              return "<div style='display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid #F2F4F6; font-size:12.5px;'><span>" + routeTitle(x.r) + " (" + x.m.myOcc + "%)</span><strong style='color:#3182F6;'>" + fmtEok(x.m.myNet, true) + "</strong></div>";
+            }).join("")
+          : "<div style='font-size:12px; color:#8B95A1;'>운행 중인 노선이 없습니다.</div>";
+
+        var lossHtml = watchLoss.length > 0
+          ? watchLoss.map(function (x) {
+              return "<div style='display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid #F2F4F6; font-size:12.5px;'><span>" + routeTitle(x.r) + " (" + x.m.myOcc + "%)</span><strong style='color:#F04452;'>" + fmtEok(x.m.myNet, true) + "</strong></div>";
+            }).join("")
+          : "<div style='font-size:12px; color:#00B074;'>적자 노선이 없습니다!</div>";
+
+        var logsHtml = state.logs.slice(0, 10).map(function (l) {
+          return "<div style='padding:4px 0; border-bottom:1px solid #F2F4F6; font-size:12px; color:#4E5968;'>• " + l + "</div>";
+        }).join("");
+
+        return "<div class='stack'>" +
+          "<div class='card'>" +
+            "<div class='sec-head'><h3 class='sec-title'>📈 최근 12개월 실적 추이</h3><div style='font-size:11px; font-weight:700;'><span style='color:#3182F6;'>■ 매출</span> <span style='color:#94A3B8;'>■ 비용</span> <span style='color:#00B074;'>● 순수익</span></div></div>" +
+            "<div class='chart-wrap'><canvas id='finChart'></canvas></div>" +
+          "</div>" +
+          "<div class='navy-card'>" +
+            "<div class='navy-head'><span>직전 월 손익 명세</span><span>" + rep.label + "</span></div>" +
+            "<div class='rec-row'><span class='rl'>여객 운임 매출</span><span class='rv'>" + fmtEok(rep.rev - (rep.charter || 0)) + "</span></div>" +
+            (rep.charter > 0 ? "<div class='rec-row'><span class='rl'>전세버스 대절 보너스</span><span class='rv' style='color:#38BDF8;'>+" + fmtEok(rep.charter) + "</span></div>" : "") +
+            "<div class='rec-row'><span class='rl'>유류·통행료·터미널</span><span class='rv'>-" + fmtEok(rep.fuelToll) + "</span></div>" +
+            "<div class='rec-row'><span class='rl'>인건비·정비·리스</span><span class='rv'>-" + fmtEok((rep.crew || 0) + (rep.maint || 0) + (rep.lease || 0) + (rep.breakdown || 0)) + "</span></div>" +
+            "<div class='rec-row'><span class='rl'>본사 고정비·영업소</span><span class='rv'>-" + fmtEok(rep.hq) + "</span></div>" +
+            "<div class='rec-div'></div>" +
+            "<div class='rec-tot'><span class='tl'>순이익</span><span class='tv' style='color:" + (rep.net >= 0 ? "#38BDF8" : "#FF6B6B") + ";'>" + fmtEok(rep.net, true) + "</span></div>" +
+          "</div>" +
+          "<div class='g2'>" +
+            "<div class='card'><h3 class='sec-title' style='font-size:14px; margin-bottom:6px;'>효자 노선 TOP 5</h3>" + topHtml + "</div>" +
+            "<div class='card'><h3 class='sec-title' style='font-size:14px; margin-bottom:6px;'>적자 주의 노선</h3>" + lossHtml + "</div>" +
+          "</div>" +
+          "<div class='card'><h3 class='sec-title' style='margin-bottom:6px;'>최근 경영 일지</h3>" + logsHtml + "</div>" +
+          "<div class='card' style='display:flex; justify-content:space-between; align-items:center; gap:10px;'>" +
+            "<div><strong style='font-size:14px;'>데이터 초기화</strong><div style='font-size:11.5px; color:#6B7684;'>1년차 1월부터 새로 시작합니다.</div></div>" +
+            "<button type='button' class='btn btn-danger-ghost' onclick='window.EBT.resetGame()'>초기화 (재시작)</button>" +
+          "</div>" +
+        "</div>";
+      }
+
+      function drawFinanceChart() {
+        var canvas = document.getElementById("finChart");
+        if (!canvas || !canvas.parentElement) return;
+        var rect = canvas.parentElement.getBoundingClientRect();
+        var W = Math.max(260, Math.floor(rect.width));
+        var H = 200;
+        var dpr = window.devicePixelRatio || 1;
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+        var ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, W, H);
+
+        var data = state.history.slice(-12);
+        if (data.length === 0) {
+          ctx.fillStyle = "#8B95A1";
+          ctx.font = "13px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("다음 달 결산부터 그래프가 표시됩니다.", W / 2, H / 2);
+          return;
+        }
+
+        var padL = 38, padR = 12, padT = 18, padB = 26;
+        var plotW = W - padL - padR;
+        var plotH = H - padT - padB;
+        var maxV = 10, minV = 0;
+        data.forEach(function (d) {
+          maxV = Math.max(maxV, d.rev, d.exp, d.net);
+          minV = Math.min(minV, d.net, 0);
+        });
+        maxV = Math.ceil(maxV * 1.15);
+        minV = Math.floor(minV * 1.15);
+        var range = Math.max(1, maxV - minV);
+        var yOf = function (v) { return padT + ((maxV - v) / range) * plotH; };
+        var zeroY = yOf(0);
+
+        ctx.strokeStyle = "#E5E8EB";
+        ctx.lineWidth = 1;
+        ctx.fillStyle = "#8B95A1";
+        ctx.font = "10px sans-serif";
+        ctx.textAlign = "right";
+        [maxV, Math.round((maxV + minV) / 2), minV].forEach(function (v) {
+          var y = yOf(v);
+          ctx.beginPath();
+          ctx.moveTo(padL, y);
+          ctx.lineTo(W - padR, y);
+          ctx.stroke();
+          ctx.fillText(v + "억", padL - 5, y + 3);
+        });
+
+        var slotW = plotW / Math.max(data.length, 4);
+        var barW = Math.min(12, slotW * 0.28);
+        data.forEach(function (d, i) {
+          var cx = padL + slotW * (i + 0.5);
+          ctx.fillStyle = "#3182F6";
+          var ry = yOf(d.rev);
+          ctx.fillRect(cx - barW - 1, ry, barW, Math.max(2, zeroY - ry));
+          ctx.fillStyle = "#CBD5E1";
+          var ey = yOf(d.exp);
+          ctx.fillRect(cx + 1, ey, barW, Math.max(2, zeroY - ey));
+          ctx.fillStyle = "#6B7684";
+          ctx.textAlign = "center";
+          ctx.fillText(d.label, cx, H - 8);
+        });
+
+        ctx.strokeStyle = "#00B074";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        data.forEach(function (d, i) {
+          var cx = padL + slotW * (i + 0.5);
+          var ny = yOf(d.net);
+          if (i === 0) ctx.moveTo(cx, ny);
+          else ctx.lineTo(cx, ny);
+        });
+        ctx.stroke();
+        data.forEach(function (d, i) {
+          var cx = padL + slotW * (i + 0.5);
+          var ny = yOf(d.net);
+          ctx.fillStyle = d.net >= 0 ? "#00B074" : "#F04452";
+          ctx.beginPath();
+          ctx.arc(cx, ny, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      /* --------------------------------------------------------
+       * Main Render Loop
+       * -------------------------------------------------------- */
+      function render() {
+        try {
+          var app = document.getElementById("app");
+          if (!app) return;
+          var season = getSeason(state.month);
+          var standings = computeStandings();
+          var mySt = standings.find(function (s) { return s.isMe; });
+          var myShare = mySt ? mySt.share : 0;
+          var idleCount = state.buses.filter(function (b) { return !b.routeId; }).length;
+          var maReady = state.aiList.some(function (a) { return a.cash <= 10.0; });
+
+          var tabContent = "";
+          if (ui.tab === "routes") tabContent = renderRoutesTab();
+          else if (ui.tab === "acquire") tabContent = renderAcquireTab();
+          else if (ui.tab === "manage") tabContent = renderManageTab();
+          else if (ui.tab === "mgmt") tabContent = renderMgmtTab();
+          else if (ui.tab === "finance") tabContent = renderFinanceTab();
+
+          var html =
+            "<div class='wrap'>" +
+              "<header class='top-bar'>" +
+                "<div class='top-row-1'>" +
+                  "<button type='button' class='brand-btn' onclick='window.EBT.openMyCompany()'>" +
+                    "<div class='brand-title'>" + state.companyName + " <span class='badge b-seo'>내 회사 ⓘ</span></div>" +
+                    "<div class='brand-sub'>" + fmtDate(state.month) + " · " + season.tag + " · 명성 " + Math.round(state.rep) + "점</div>" +
+                  "</button>" +
+                  "<div class='top-actions'>" +
+                    "<button type='button' class='help-btn' title='게임 도움말' aria-label='게임 도움말' onclick='window.EBT.openHelp()'>?</button>" +
+                    "<button type='button' class='next-btn' onclick='window.EBT.nextTurn()' " + (state.gameOver ? "disabled" : "") + ">" + (state.gameOver ? "운행 종료" : "다음 달 결산 ▶") + "</button>" +
+                  "</div>" +
+                "</div>" +
+                "<div class='top-kpis'>" +
+                  "<div class='kpi-cell'><div class='kpi-l'>보유자금</div><div class='kpi-v' style='color:" + (state.cash <= 10.0 ? "#F04452" : "#191F28") + ";'>" + fmtEok(state.cash) + "</div></div>" +
+                  "<div class='kpi-cell'><div class='kpi-l'>점유율</div><div class='kpi-v' style='color:#3182F6;'>" + myShare.toFixed(1) + "%</div></div>" +
+                  "<div class='kpi-cell'><div class='kpi-l'>기단/차고지</div><div class='kpi-v'>" + state.buses.length + "/" + state.garageCap + "대</div></div>" +
+                  "<div class='kpi-cell'><div class='kpi-l'>직전월 순익</div><div class='kpi-v' style='color:" + ((state.lastReport.net || 0) >= 0 ? "#00B074" : "#F04452") + ";'>" + fmtEok(state.lastReport.net || 0, true) + "</div></div>" +
+                "</div>" +
+              "</header>" +
+              "<main>" + tabContent + "</main>" +
+            "</div>" +
+            "<nav class='bottom-dock'>" +
+              "<div class='nav-tabs'>" +
+                "<button type='button' class='nav-btn " + (ui.tab === "routes" ? "active" : "") + "' onclick='window.EBT.setTab(\"routes\")'><span class='ni'>🗺️</span><span>노선</span></button>" +
+                "<button type='button' class='nav-btn " + (ui.tab === "acquire" ? "active" : "") + "' onclick='window.EBT.setTab(\"acquire\")'><span class='ni'>🛒</span><span>도입</span></button>" +
+                "<button type='button' class='nav-btn " + (ui.tab === "manage" ? "active" : "") + "' onclick='window.EBT.setTab(\"manage\")'><span class='ni'>🚌</span><span>관리</span>" + (idleCount > 0 ? "<span class='dot-alert'></span>" : "") + "</button>" +
+                "<button type='button' class='nav-btn " + (ui.tab === "mgmt" ? "active" : "") + "' onclick='window.EBT.setTab(\"mgmt\")'><span class='ni'>📊</span><span>경영</span>" + (maReady ? "<span class='dot-alert'></span>" : "") + "</button>" +
+                "<button type='button' class='nav-btn " + (ui.tab === "finance" ? "active" : "") + "' onclick='window.EBT.setTab(\"finance\")'><span class='ni'>🏦</span><span>재무</span></button>" +
+              "</div>" +
+            "</nav>";
+
+          app.innerHTML = html;
+          if (ui.tab === "finance") {
+            requestAnimationFrame(drawFinanceChart);
+          }
+        } catch (err) {
+          showErrorPanel("화면 렌더링 오류", err && err.stack ? err.stack : String(err));
+        }
+      }
+
+      /* --------------------------------------------------------
+       * Public API (window.EBT)
+       * -------------------------------------------------------- */
+      window.EBT = {
+        setTab: function (t) { ui.tab = t; render(); },
+        setRegion: function (r) { ui.regionFilter = r; render(); },
+        toggleGrade: function (g) { ui.expandedGrade[g] = !ui.expandedGrade[g]; render(); },
+        setDispatchTarget: function (g, rid) { ui.dispatchTargetByGrade[g] = rid; },
+        buyBus: buyOrLeaseBus,
+        expandGarage: expandGarage,
+        openOffice: openOffice,
+        repairBus: repairBus,
+        repairGrade: repairGrade,
+        releaseBus: releaseBus,
+        releaseOneByGrade: releaseOneByGrade,
+        assignBus: assignBus,
+        deployGrade: deployFromGrade,
+        quickDeploy: quickDeployToRoute,
+        acquireCompetitor: acquireCompetitor,
+        nextTurn: nextTurn,
+        openMyCompany: openMyCompanyModal,
+        openAi: openAiModal,
+        openHelp: function () { openModal("helpModal"); },
+        closeModal: closeModal,
+        pickPreset: function (name) {
+          var inp = document.getElementById("welcomeNameInput");
+          if (inp) inp.value = name;
+        },
+        confirmWelcome: function () {
+          var inp = document.getElementById("welcomeNameInput");
+          var val = inp ? inp.value.trim() : "";
+          var name = val || "한국고속";
+          state.companyName = name;
+          state.isNameSet = true;
+          closeModal("welcomeModal");
+          saveState();
+          render();
+          toast("환영합니다! '" + name + "' 운수사가 출범했습니다.");
+        },
+        renameCompany: function () {
+          var inp = document.getElementById("renameInput");
+          var val = inp ? inp.value.trim() : "";
+          if (!val || val.length > 16) { toast("사명은 1~16자로 입력하세요."); return; }
+          if (val === state.companyName) { toast("현재와 동일한 사명입니다."); return; }
+          var isFree = state.renameCount === 0;
+          if (!isFree && state.cash < 2.0) { toast("변경 비용 2.0억이 부족합니다."); return; }
+          if (!isFree) { state.cash = Math.round((state.cash - 2.0) * 10) / 10; state.rep = Math.max(10, state.rep - 10); }
+          state.companyName = val;
+          state.renameCount += 1;
+          saveState();
+          render();
+          openMyCompanyModal();
+          toast(isFree ? "첫 사명 변경 완료 (무료)" : "사명 변경 완료 (-2.0억)");
+        },
+        rejectReverseMa: function () {
+          state.rep = Math.max(10, state.rep - 8);
+          closeModal("incomingMaModal");
+          toast("인수 제안을 거절했습니다. (명성 -8)");
+          saveState();
+          render();
+        },
+        acceptReverseMa: function (buyerName, offer) {
+          state.gameOver = { title: "🏁 매각 및 합병 완료", desc: buyerName + "에 " + fmtEok(offer) + "으로 인수합병되었습니다." };
+          closeModal("incomingMaModal");
+          saveState();
+          render();
+        },
+        resetGame: function () {
+          state = createDefaultState();
+          ui.tab = "routes";
+          ui.regionFilter = "ALL";
+          saveState();
+          render();
+          openWelcomeModal();
+        },
+        hardReset: function () {
+          safeRemoveItem(SAVE_KEY);
+          window.location.reload();
+        }
+      };
+
+      window.addEventListener("resize", function () {
+        if (ui.tab === "finance") drawFinanceChart();
+      });
+
+      window.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") {
+          closeModal("helpModal");
+          closeModal("detailModal");
+        }
+      });
+
+      function boot() {
+        try {
+          var inp = document.getElementById("welcomeNameInput");
+          if (inp) {
+            inp.addEventListener("keydown", function (e) {
+              if (e.key === "Enter") window.EBT.confirmWelcome();
+            });
+          }
+          render();
+          if (!state.isNameSet) {
+            openWelcomeModal();
+          }
+        } catch (err) {
+          showErrorPanel("초기화 오류", err && err.stack ? err.stack : String(err));
+        }
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", boot);
+      } else {
+        boot();
+      }
+    })();
+  </script>
+</body>
+</html>
