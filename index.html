@@ -46,6 +46,13 @@
     .save-btn { background: #334155; color: #e2e8f0; padding: 8px; font-size: 12px; border-radius: 6px; }
     .save-btn.primary { background: #0ea5e9; color: #0f172a; font-weight: 700; }
     .save-btn.danger { background: #7f1d1d; color: #fecaca; }
+    .osm-import-btn {
+      width: 100%; margin-top: 8px;
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #fff; padding: 9px 10px; font-size: 12px; font-weight: 700;
+      border-radius: 6px;
+    }
+    .osm-import-btn:disabled { opacity: 0.6; cursor: wait; }
 
     .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px 14px; background: #162032; border-bottom: 1px solid #334155; }
     .stat-box { background: #1e293b; padding: 8px 10px; border-radius: 6px; border: 1px solid #334155; }
@@ -76,13 +83,23 @@
     .route-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
     .route-badge { font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 4px; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.5); }
     .route-info { font-size: 11px; color: #94a3b8; line-height: 1.5; }
-    .dispatch-row { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #334155; display: flex; align-items: center; gap: 8px; font-size: 11px; color: #cbd5e1; }
-    .dispatch-row input[type="range"] { flex: 1; accent-color: #38bdf8; height: 24px; }
-    .dispatch-val { min-width: 44px; text-align: right; font-weight: 700; color: #38bdf8; }
+    .dispatch-row { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #334155; display: flex; align-items: center; gap: 6px; font-size: 11px; color: #cbd5e1; }
+    .dispatch-input-wrap { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; }
+    .dispatch-input {
+      width: 66px !important; padding: 4px 6px !important; font-size: 12px !important;
+      text-align: right; font-weight: 700; color: #38bdf8;
+    }
+    .dispatch-val { font-weight: 700; color: #38bdf8; white-space: nowrap; }
     .route-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
     .btn-add-bus { background: #334155; color: #38bdf8; padding: 7px; font-size: 11px; }
     .btn-auto-dispatch { background: #1e3a5f; color: #bae6fd; padding: 7px; font-size: 11px; }
     .btn-auto-dispatch.on { background: #0284c7; color: #fff; }
+    .btn-redispatch {
+      width: 100%; margin-top: 6px;
+      background: #475569; color: #f8fafc; padding: 7px; font-size: 11px; font-weight: 700;
+      border-radius: 6px; border: 1px solid #64748b;
+    }
+    .btn-redispatch:active { background: #334155; }
 
     #map-wrap { flex: 1; position: relative; height: 100%; min-width: 0; }
     #map { width: 100%; height: 100%; background: #1e293b; }
@@ -143,10 +160,115 @@
       #status-banner { right: 12px; font-size: 11px; }
       #layer-switcher { max-width: 190px; }
     }
+
+    /* 모바일 지도 위주 레이아웃 보강 */
+    .sheet-handle {
+      display: none;
+      width: 36px; height: 4px; border-radius: 2px;
+      background: #475569; margin: 6px auto 0;
+    }
+    #mobile-quick-bar {
+      display: none;
+      position: fixed; top: calc(10px + env(safe-area-inset-top)); left: 52px; right: 12px;
+      z-index: 997; gap: 6px; align-items: center; justify-content: space-between;
+      background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(6px);
+      border: 1px solid #334155; border-radius: 12px; padding: 6px 10px;
+      font-size: 11px; color: #f8fafc;
+    }
+    #mobile-quick-bar .mq-money { font-weight: 700; color: #4ade80; }
+    #mobile-quick-bar .mq-money.unlimited { color: #c084fc; }
+    #mobile-quick-bar .mq-stats { color: #cbd5e1; }
+
+    body.mobile-mode { flex-direction: column; }
+    body.mobile-mode #map-wrap { flex: 1; width: 100%; height: 100dvh; }
+    body.mobile-mode #sidebar {
+      position: fixed; left: 0; right: 0; bottom: 0;
+      width: 100%; min-width: 0; height: 62dvh; max-height: 78dvh;
+      border-right: none; border-top: 1px solid #334155;
+      border-radius: 16px 16px 0 0;
+      box-shadow: 0 -8px 24px rgba(0,0,0,0.45);
+      padding-bottom: env(safe-area-inset-bottom);
+      transition: height 0.22s ease;
+    }
+    body.mobile-mode #sidebar.collapsed { height: auto; }
+    body.mobile-mode #sidebar.collapsed #sidebar-body,
+    body.mobile-mode #sidebar.collapsed #mobile-tabs { display: none; }
+    body.mobile-mode .sheet-handle { display: block; }
+    body.mobile-mode #sheet-toggle { display: inline-flex; align-items: center; }
+    body.mobile-mode .header { padding: 8px 14px 10px; }
+    body.mobile-mode .header h1 { font-size: 15px; }
+    body.mobile-mode #mobile-quick-bar { display: flex; }
+    body.mobile-mode #status-banner {
+      top: calc(48px + env(safe-area-inset-top));
+      left: 12px; right: 12px; font-size: 10.5px; padding: 5px 10px;
+      background: rgba(15, 23, 42, 0.8);
+    }
+    body.mobile-mode #layer-switcher {
+      top: calc(82px + env(safe-area-inset-top));
+      right: 10px; max-width: 165px; padding: 3px;
+    }
+    body.mobile-mode .layer-btn { padding: 4px 6px; font-size: 10px; }
+    body.mobile-mode #toast { bottom: calc(74px + env(safe-area-inset-bottom)); }
+
+    /* 모바일 전용 탭 바 */
+    #mobile-tabs {
+      display: none;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px; padding: 6px 12px;
+      background: #0f172a; border-bottom: 1px solid #334155;
+      flex-shrink: 0;
+    }
+    .mobile-tab-btn {
+      background: #1e293b; color: #94a3b8;
+      border: 1px solid #334155; border-radius: 8px;
+      padding: 7px 6px; font-size: 11.5px; font-weight: 700;
+    }
+    .mobile-tab-btn.active {
+      background: #0284c7; color: #fff; border-color: #38bdf8;
+    }
+
+    body.mobile-mode #mobile-tabs { display: grid; }
+    body.mobile-mode #sidebar-body {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: block;
+    }
+    body.mobile-mode #sidebar-body > .section,
+    body.mobile-mode #sidebar-body > #route-list {
+      flex: none;
+      overflow-y: visible;
+    }
+    body.mobile-mode .mobile-tab-hidden {
+      display: none !important;
+    }
+
+    .draft-confirm-box {
+      background: #1e293b; border: 1px solid #f59e0b; border-radius: 8px;
+      padding: 8px 10px; margin-bottom: 8px; font-size: 11.5px; color: #fef3c7;
+    }
+    .draft-confirm-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+    .btn-revisit { background: #f59e0b; color: #0f172a; font-weight: 700; padding: 7px; font-size: 11px; }
+    .btn-cancel-from { background: #334155; color: #f8fafc; padding: 7px; font-size: 11px; }
+
+    .route-edit-panel {
+      margin-top: 8px; padding-top: 8px; border-top: 1px dashed #334155;
+      background: #131c2e; border-radius: 6px; padding: 8px;
+    }
+    .route-edit-row { display: flex; gap: 6px; margin-bottom: 6px; align-items: center; }
+    .route-edit-row select { padding: 6px 8px; font-size: 11.5px; }
+    .btn-insert-stop { background: #0ea5e9; color: #0f172a; font-weight: 700; padding: 6px 9px; font-size: 11px; white-space: nowrap; }
+    .btn-edit-toggle { background: #334155; color: #e2e8f0; padding: 7px; font-size: 11px; }
+    .btn-edit-toggle.active { background: #0ea5e9; color: #0f172a; font-weight: 700; }
+    .route-stop-chips { display: flex; flex-wrap: wrap; gap: 4px; font-size: 10.5px; color: #cbd5e1; }
+    .route-stop-chip { background: #1e293b; border: 1px solid #475569; border-radius: 999px; padding: 2px 7px; }
   </style>
 </head>
 <body>
   <div id="map-wrap">
+    <div id="mobile-quick-bar">
+      <span class="mq-money" id="mq-money">5,000만 원</span>
+      <span class="mq-stats" id="mq-stats">D1 05:00 · 버스 0 · 승객 0</span>
+    </div>
     <div id="status-banner">지도 이동 모드 — 정류장을 탭하면 이름 수정·경유 노선을 볼 수 있습니다.</div>
     <div id="layer-switcher">
       <button class="layer-btn active" data-layer="google" onclick="switchLayer('google', this)">구글 일반</button>
@@ -159,6 +281,7 @@
   </div>
 
   <aside id="sidebar">
+    <div class="sheet-handle" onclick="toggleSheet()"></div>
     <div class="header">
       <div class="header-left">
         <div>
@@ -172,25 +295,31 @@
       </div>
     </div>
 
+    <div id="mobile-tabs">
+      <button class="mobile-tab-btn active" id="mtab-tools" onclick="switchMobileTab('tools')">🛠️ 작업</button>
+      <button class="mobile-tab-btn" id="mtab-route" onclick="switchMobileTab('route')">➕ 노선 설정</button>
+      <button class="mobile-tab-btn" id="mtab-list" onclick="switchMobileTab('list')">📋 보유 노선 (<span id="mtab-route-count">0</span>)</button>
+    </div>
+
     <div id="sidebar-body">
-      <div class="save-bar">
+      <div class="save-bar" id="save-bar-section">
         <button class="save-btn primary" onclick="saveToStorage(true)">💾 저장</button>
         <button class="save-btn" onclick="loadFromStorage(true)">📂 불러오기</button>
         <button class="save-btn danger" onclick="resetStorage()">🗑️ 초기화</button>
       </div>
 
-      <div class="stats">
+      <div class="stats" id="stats-section">
         <div class="stat-box">
           <div class="stat-label">보유 자금</div>
           <div class="stat-value money" id="money-display">5,000만 원</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label">버스 / 차고지 / 승객</div>
-          <div class="stat-value"><span id="bus-count">0</span> / <span id="depot-count">0</span> / <span id="pax-count">0</span></div>
+          <div class="stat-label">게임 시각 (1440분)</div>
+          <div class="stat-value" id="game-clock-display">Day 1 · 05:00</div>
         </div>
       </div>
 
-      <div class="section">
+      <div class="section" id="tools-section">
         <div class="section-title">작업 모드</div>
         <div class="btn-grid">
           <button class="mode-btn active" id="mode-view" onclick="setMode('view')">🖱️ 이동</button>
@@ -202,7 +331,10 @@
           <button class="speed-btn active" onclick="setSpeed(1, this)">1x</button>
           <button class="speed-btn" onclick="setSpeed(3, this)">3x</button>
           <button class="speed-btn" onclick="setSpeed(10, this)">10x</button>
+          <button class="speed-btn" onclick="setSpeed(30, this)">30x</button>
+          <button class="speed-btn" onclick="setSpeed(50, this)">50x</button>
         </div>
+        <button class="osm-import-btn" id="btn-import-stops" onclick="importBusStopsFromMap()">🚏 현재 지도 정류장 일괄 불러오기 (OSM)</button>
       </div>
 
       <div class="section" id="route-builder" style="display:none;">
@@ -234,6 +366,7 @@
           </select>
         </div>
         <div style="font-size:11px; color:#94a3b8; margin-bottom:6px;">선택: <span id="draft-stops-text" style="color:#f8fafc;">없음</span></div>
+        <div id="draft-revisit-confirm" style="display:none;"></div>
         <button class="btn-primary" id="btn-create-route" onclick="createRoute()">노선 개통 및 1대 투입</button>
         <button class="mode-btn" style="width:100%; margin-top:6px;" onclick="clearDraft()">선택 초기화</button>
       </div>
@@ -295,6 +428,59 @@
     const getSpec = (regionKey, typeKey) => REGIONS[regionKey].types[typeKey];
     const escapeHtml = str => String(str).replace(/[&<>"']/g, ch => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[ch]));
 
+    function isMobileDevice() {
+      return window.innerWidth <= 768 || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+    }
+
+    let lastMobileState = null;
+    function applyMobileLayout(forceInit = false) {
+      const mobile = isMobileDevice();
+      document.body.classList.toggle('mobile-mode', mobile);
+      if (mobile && (forceInit || lastMobileState !== true)) {
+        // 모바일 감지 시 지도 위주(바텀 시트 접힘)로 시작
+        toggleSheet(false);
+      } else if (!mobile && lastMobileState === true) {
+        const sb = document.getElementById('sidebar');
+        sb.classList.remove('collapsed');
+      }
+      lastMobileState = mobile;
+      switchMobileTab(currentMobileTab);
+      setTimeout(() => map.invalidateSize(), 200);
+    }
+
+
+    let currentMobileTab = 'tools';
+    function switchMobileTab(tab) {
+      currentMobileTab = tab;
+      document.querySelectorAll('.mobile-tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(`mtab-${tab}`)?.classList.add('active');
+
+      const isMob = document.body.classList.contains('mobile-mode');
+      const saveSec = document.getElementById('save-bar-section');
+      const statsSec = document.getElementById('stats-section');
+      const toolsSec = document.getElementById('tools-section');
+      const builderSec = document.getElementById('route-builder');
+      const listSec = document.getElementById('route-list');
+
+      if (!isMob) {
+        [saveSec, statsSec, toolsSec, listSec].forEach(el => el?.classList.remove('mobile-tab-hidden'));
+        if (builderSec) {
+          builderSec.classList.remove('mobile-tab-hidden');
+          builderSec.style.display = mode === 'route' ? 'block' : 'none';
+        }
+        return;
+      }
+
+      saveSec?.classList.toggle('mobile-tab-hidden', tab !== 'tools');
+      statsSec?.classList.toggle('mobile-tab-hidden', tab !== 'tools');
+      toolsSec?.classList.toggle('mobile-tab-hidden', tab !== 'tools');
+      if (builderSec) {
+        builderSec.classList.toggle('mobile-tab-hidden', tab !== 'route');
+        if (tab === 'route') builderSec.style.display = 'block';
+      }
+      listSec?.classList.toggle('mobile-tab-hidden', tab !== 'list');
+    }
+
     function toggleSheet(forceOpen = null) {
       const sb = document.getElementById('sidebar');
       const btn = document.getElementById('sheet-toggle');
@@ -323,10 +509,19 @@
     let money = 50000000, unlimitedMoney = false, totalPax = 0, simSpeed = 1, mode = 'view';
     let stops = [], depots = [], routes = [], draftStopIds = [], draftSegments = [], draftLine = null;
     let stopSeq = 1, depotSeq = 1, routeSeq = 1, isRouting = false;
+    let gameDay = 1, gameMinute = 300; // 하루 1440분 (00:00 ~ 23:59), 05:00 시작
+    const GAME_MINUTES_PER_REAL_SEC = 0.25; // 1x 기준 4초당 1게임분 (배차간격 분산용)
+
+    function formatGameClock() {
+      const m = ((Math.floor(gameMinute) % 1440) + 1440) % 1440;
+      const hh = String(Math.floor(m / 60)).padStart(2, '0');
+      const mm = String(m % 60).padStart(2, '0');
+      return `Day ${gameDay} · ${hh}:${mm}`;
+    }
 
     const map = L.map('map', { zoomControl: true }).setView([37.5610, 126.9780], 14);
     setTimeout(() => map.invalidateSize(), 150);
-    window.addEventListener('resize', () => map.invalidateSize());
+    window.addEventListener('resize', () => { applyMobileLayout(false); map.invalidateSize(); });
 
     const layerDefs = {
       google:  { label: '구글 일반', url: 'https://{s}.google.com/vt/lyrs=m&hl=ko&x={x}&y={y}&z={z}', opts: { maxZoom: 20, subdomains: ['mt0','mt1','mt2','mt3'] } },
@@ -422,7 +617,7 @@
       document.getElementById('status-banner').textContent = msg[m];
       map.getContainer().style.cursor = m === 'view' ? 'grab' : (m === 'route' ? 'pointer' : 'crosshair');
       if (m !== 'route') clearDraft();
-      if (m === 'route' && window.innerWidth <= 768) toggleSheet(true);
+      if (m === 'route' && isMobileDevice()) { toggleSheet(true); switchMobileTab('route'); }
       map.closePopup();
     }
 
@@ -488,6 +683,99 @@
       return stop;
     }
 
+
+    let isImportingStops = false;
+    async function importBusStopsFromMap() {
+      if (isImportingStops) return;
+      const zoom = map.getZoom();
+      if (zoom < 13) {
+        return showToast('지도를 조금 더 확대(줌 13 이상)한 뒤 눌러주세요.');
+      }
+      const btn = document.getElementById('btn-import-stops');
+      isImportingStops = true;
+      btn.disabled = true;
+      btn.textContent = '정류장 불러오는 중...';
+
+      const b = map.getBounds();
+      const bbox = `${b.getSouth()},${b.getWest()},${b.getNorth()},${b.getEast()}`;
+      const query = `[out:json][timeout:15];(node["highway"="bus_stop"](${bbox});node["public_transport"="platform"]["bus"="yes"](${bbox}););out body 150;`;
+
+      try {
+        const res = await fetch('https://overpass-api.de/api/interpreter', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: 'data=' + encodeURIComponent(query)
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const nodes = data.elements || [];
+        let added = 0;
+
+        nodes.forEach(el => {
+          if (typeof el.lat !== 'number' || typeof el.lon !== 'number') return;
+          // 이미 반경 25m 이내에 정류장이 있으면 중복 추가 방지
+          const dup = stops.some(s => map.distance([s.lat, s.lng], [el.lat, el.lon]) < 25);
+          if (dup) return;
+          const name = (el.tags && (el.tags['name:ko'] || el.tags.name)) || `정류장 ${stopSeq}`;
+          addStop(el.lat, el.lon, name, true);
+          added++;
+        });
+
+        saveToStorage(false);
+        if (added > 0) {
+          showToast(`현재 화면에서 정류장 ${added}개를 불러왔습니다!`);
+        } else {
+          showToast('추가할 새 정류장이 없습니다 (이미 등록됨 또는 데이터 없음).');
+        }
+      } catch (e) {
+        showToast('정류장 불러오기에 실패했습니다. 잠시 후 다시 시도하세요.');
+      } finally {
+        isImportingStops = false;
+        btn.disabled = false;
+        btn.textContent = '🚏 현재 지도 정류장 일괄 불러오기 (OSM)';
+      }
+    }
+
+    function openDepotPopup(depot) {
+      const linkedRoutes = routes.filter(r => r.depotId === depot.id);
+      const routesHtml = linkedRoutes.length
+        ? linkedRoutes.map(r => {
+            const spec = getSpec(r.regionKey, r.typeKey);
+            return `<span class="route-badge" style="background:${spec.color}" title="${REGIONS[r.regionKey].name} ${spec.name}">${escapeHtml(r.name)}</span>`;
+          }).join('')
+        : `<span class="stop-popup-empty">소속 노선 없음</span>`;
+
+      const html = `
+        <div class="stop-popup">
+          <div class="stop-popup-label">차고지 이름</div>
+          <div class="stop-popup-edit">
+            <input type="text" id="edit-depot-name-${depot.id}" value="${escapeHtml(depot.name)}" onkeydown="if(event.key==='Enter') saveDepotName(${depot.id})" />
+            <button onclick="saveDepotName(${depot.id})">수정</button>
+          </div>
+          <div class="stop-popup-label">소속 노선 (${linkedRoutes.length})</div>
+          <div class="stop-popup-routes">${routesHtml}</div>
+        </div>
+      `;
+      L.popup({ offset: [0, -8] }).setLatLng([depot.lat, depot.lng]).setContent(html).openOn(map);
+    }
+
+    function saveDepotName(depotId) {
+      const depot = depots.find(d => d.id === depotId);
+      const input = document.getElementById(`edit-depot-name-${depotId}`);
+      if (!depot || !input) return;
+      const newName = input.value.trim();
+      if (!newName) return showToast('차고지 이름을 입력하세요.');
+      depot.name = newName;
+      depot.marker.setIcon(L.divIcon({ className: '', html: `<div class="depot-marker">🏢 ${escapeHtml(depot.name)}</div>`, iconSize: [0, 0] }));
+      routes.forEach(r => {
+        if (r.depotId === depotId) r.depotName = newName;
+      });
+      refreshDepotSelect();
+      renderRouteList();
+      saveToStorage(false);
+      showToast(`차고지 이름이 '${newName}'(으)로 변경되었습니다.`);
+    }
+
     function addDepot(lat, lng, name, free = false, presetId = null) {
       if (!free && !canAfford(DEPOT_COST)) return showToast('자금이 부족합니다.');
       if (!free) spendMoney(DEPOT_COST);
@@ -496,6 +784,10 @@
       const depot = { id, name: name || `차고지 ${id}`, lat, lng };
       const icon = L.divIcon({ className: '', html: `<div class="depot-marker">🏢 ${escapeHtml(depot.name)}</div>`, iconSize: [0, 0] });
       depot.marker = L.marker([lat, lng], { icon, zIndexOffset: 400 }).addTo(map);
+      depot.marker.on('click', ev => {
+        L.DomEvent.stopPropagation(ev);
+        openDepotPopup(depot);
+      });
       depots.push(depot);
       refreshDepotSelect();
       updateUI();
@@ -531,8 +823,38 @@
       clearDraft(); refreshDepotSelect(); renderRouteList(); updateUI();
     }
 
-    async function addStopToDraft(stopId) {
-      if (isRouting || draftStopIds[draftStopIds.length - 1] === stopId) return;
+    function redrawDraft() {
+      if (draftLine) { map.removeLayer(draftLine); draftLine = null; }
+      const flat = draftSegments.flat();
+      if (flat.length >= 2) draftLine = L.polyline(flat, { color: '#f59e0b', weight: 4, dashArray: '8, 6' }).addTo(map);
+      document.getElementById('draft-stops-text').textContent = draftStopIds.length
+        ? draftStopIds.map(id => stops.find(s => s.id === id)?.name || '').filter(Boolean).join(' → ')
+        : '없음';
+    }
+
+    let pendingRevisitStopId = null;
+
+    function hideRevisitConfirm() {
+      pendingRevisitStopId = null;
+      const box = document.getElementById('draft-revisit-confirm');
+      if (box) { box.style.display = 'none'; box.innerHTML = ''; }
+    }
+
+    function cancelDraftFromStop(stopId) {
+      const existingIdx = draftStopIds.indexOf(stopId);
+      hideRevisitConfirm();
+      if (existingIdx === -1) return;
+      const removed = draftStopIds.splice(existingIdx);
+      const stillUsed = new Set(draftStopIds);
+      removed.forEach(id => {
+        if (!stillUsed.has(id)) document.getElementById(`stop-el-${id}`)?.classList.remove('selected');
+      });
+      draftSegments = draftSegments.slice(0, Math.max(0, existingIdx - 1));
+      redrawDraft();
+      showToast(draftStopIds.length === 0 ? '경로 설정이 취소되었습니다.' : `'${stops.find(s => s.id === stopId)?.name || '정류장'}'부터 경로가 취소되었습니다.`);
+    }
+
+    async function appendDraftStop(stopId) {
       const btn = document.getElementById('btn-create-route');
       if (draftStopIds.length >= 1) {
         isRouting = true; btn.disabled = true; btn.textContent = '도로 경로 탐색 중...';
@@ -542,13 +864,47 @@
       }
       draftStopIds.push(stopId);
       document.getElementById(`stop-el-${stopId}`)?.classList.add('selected');
-      if (draftLine) map.removeLayer(draftLine);
-      const flat = draftSegments.flat();
-      if (flat.length >= 2) draftLine = L.polyline(flat, { color: '#f59e0b', weight: 4, dashArray: '8, 6' }).addTo(map);
-      document.getElementById('draft-stops-text').textContent = draftStopIds.map(id => stops.find(s => s.id === id).name).join(' → ');
+      redrawDraft();
+    }
+
+    async function confirmRevisitStop(allowRevisit) {
+      const stopId = pendingRevisitStopId;
+      if (stopId == null) return;
+      if (!allowRevisit) {
+        cancelDraftFromStop(stopId);
+        return;
+      }
+      hideRevisitConfirm();
+      await appendDraftStop(stopId);
+      showToast(`'${stops.find(s => s.id === stopId)?.name || '정류장'}' 재경유로 추가했습니다.`);
+    }
+
+    async function addStopToDraft(stopId) {
+      if (isRouting) return;
+      const existingIdx = draftStopIds.indexOf(stopId);
+      if (existingIdx !== -1) {
+        const stopName = stops.find(s => s.id === stopId)?.name || '정류장';
+        pendingRevisitStopId = stopId;
+        const box = document.getElementById('draft-revisit-confirm');
+        if (box) {
+          box.style.display = 'block';
+          box.innerHTML = `
+            <div><strong>${escapeHtml(stopName)}</strong>은 이미 경로에 있습니다. 한 운행에 두 번 경유할까요?</div>
+            <div class="draft-confirm-btns">
+              <button class="btn-revisit" onclick="confirmRevisitStop(true)">🔁 재경유 추가</button>
+              <button class="btn-cancel-from" onclick="confirmRevisitStop(false)">↩️ 여기서 취소</button>
+            </div>
+          `;
+        }
+        showToast(`'${stopName}' 재경유 여부를 선택하세요.`);
+        return;
+      }
+      hideRevisitConfirm();
+      await appendDraftStop(stopId);
     }
 
     function clearDraft() {
+      hideRevisitConfirm();
       draftStopIds.forEach(id => document.getElementById(`stop-el-${id}`)?.classList.remove('selected'));
       draftStopIds = []; draftSegments = [];
       if (draftLine) { map.removeLayer(draftLine); draftLine = null; }
@@ -587,7 +943,7 @@
       routes.push(route);
       spawnBus(route);
       clearDraft(); renderRouteList(); updateUI(); saveToStorage(false);
-      if (window.innerWidth <= 768) toggleSheet(false);
+      if (isMobileDevice()) toggleSheet(false);
       showToast(`[${REGIONS[regionKey].name}] ${route.name}번 노선 개통!`);
     }
 
@@ -596,16 +952,30 @@
       const segments = data.segmentCoords.map(buildPathMetrics);
       const deadheadPath = data.deadheadCoords ? buildPathMetrics(data.deadheadCoords) : null;
       const polyline = L.polyline(data.segmentCoords.flat(), { color: spec.color, weight: 5, opacity: 0.9 }).addTo(map);
-      return { ...data, segments, deadheadPath, polyline, buses: [] };
+      const startAbsMin = (gameDay - 1) * 1440 + gameMinute;
+      return { ...data, headwayTimer: data.headwayTimer || 0, nextDispatchMin: data.nextDispatchMin ?? startAbsMin, segments, deadheadPath, polyline, buses: [] };
     }
 
-    function setHeadway(routeId, val) {
+    function setHeadway(routeId, val, commit = false) {
       const route = routes.find(r => r.id === routeId);
       if (!route) return;
-      route.headwayMin = Number(val);
-      const label = document.getElementById(`hw-val-${routeId}`);
-      if (label) label.textContent = `${route.headwayMin}분`;
-      saveToStorage(false);
+      const digits = String(val ?? '').replace(/[^0-9]/g, '');
+      const parsed = parseInt(digits, 10);
+      if (!Number.isFinite(parsed) || parsed < 1) {
+        if (commit) {
+          route.headwayMin = 1;
+          const inp = document.getElementById(`hw-input-${routeId}`);
+          if (inp) inp.value = '1';
+          saveToStorage(false);
+        }
+        return;
+      }
+      route.headwayMin = parsed;
+      if (commit) {
+        const inp = document.getElementById(`hw-input-${routeId}`);
+        if (inp) inp.value = String(parsed);
+        saveToStorage(false);
+      }
     }
 
     function toggleAutoDispatch(routeId) {
@@ -615,6 +985,62 @@
       route.dispatchTimer = 0;
       renderRouteList(); saveToStorage(false);
       showToast(route.autoDispatch ? `${route.name}번 자동 배차 ON` : `${route.name}번 자동 배차 OFF`);
+    }
+
+
+    function releaseNextPendingBus(route) {
+      const nextBus = route.buses.find(b => b.state === 'pending');
+      if (!nextBus) return false;
+      const startStop = stops.find(s => s.id === route.stopIds[0]);
+      const useDh = !!(route.deadheadPath && route.deadheadPath.totalDist > 15);
+      nextBus.state = useDh ? 'deadhead' : 'service';
+      nextBus.idx = 0;
+      nextBus.dir = 1;
+      nextBus.distMoved = 0;
+      nextBus.passengers = 0;
+      if (startStop) nextBus.marker.setLatLng([startStop.lat, startStop.lng]);
+      const el = document.getElementById(`bus-el-${route.id}-${nextBus.busIndex}`);
+      if (el) {
+        el.style.opacity = '1';
+        el.classList.toggle('deadhead', useDh);
+        el.textContent = useDh ? '회송 ' + route.name : route.name;
+      }
+      return true;
+    }
+
+    function redispatchAllBuses(routeId) {
+      const route = routes.find(r => r.id === routeId);
+      if (!route || !route.buses.length || !route.segments.length) return;
+      const n = route.buses.length;
+      const startStop = stops.find(s => s.id === route.stopIds[0]);
+      const useDh = !!(route.deadheadPath && route.deadheadPath.totalDist > 15);
+
+      route.buses.forEach((bus, i) => {
+        bus.idx = 0;
+        bus.dir = 1;
+        bus.distMoved = 0;
+        bus.passengers = 0;
+        if (startStop) bus.marker.setLatLng([startStop.lat, startStop.lng]);
+        const el = document.getElementById(`bus-el-${route.id}-${bus.busIndex}`);
+        if (i === 0) {
+          bus.state = useDh ? 'deadhead' : 'service';
+          if (el) {
+            el.style.opacity = '1';
+            el.classList.toggle('deadhead', useDh);
+            el.textContent = useDh ? '회송 ' + route.name : route.name;
+          }
+        } else {
+          bus.state = 'pending';
+          if (el) el.style.opacity = '0';
+        }
+      });
+
+      const nowAbsMin = (gameDay - 1) * 1440 + gameMinute;
+      route.nextDispatchMin = nowAbsMin + getRouteHeadway(route);
+      route.headwayTimer = 0;
+      route.dispatchTimer = 0;
+      saveToStorage(false);
+      showToast(`${route.name}번 ${n}대 기점 순차 재배차 시작 (${getRouteHeadway(route)}게임분 간격)!`);
     }
 
     function addBusToRoute(routeId, silent = false) {
@@ -640,19 +1066,24 @@
       renderRouteList(); updateUI(); saveToStorage(false);
     }
 
+    function getRouteHeadway(route) {
+      return Math.max(1, parseInt(route.headwayMin || 15, 10));
+    }
+
     function spawnBus(route, preset = null) {
       const spec = getSpec(route.regionKey, route.typeKey);
-      const useDh = preset ? preset.state === 'deadhead' : (route.deadheadPath && route.deadheadPath.totalDist > 15);
+      const isPending = preset?.state === 'pending';
+      const useDh = isPending ? false : (preset ? preset.state === 'deadhead' : (route.deadheadPath && route.deadheadPath.totalDist > 15));
       const startStop = stops.find(s => s.id === route.stopIds[0]);
       const busIndex = route.buses.length;
       const initPos = useDh && route.deadheadPath
         ? getPointAtDistance(route.deadheadPath, preset?.distMoved || 0)
         : [startStop.lat, startStop.lng];
-      const icon = L.divIcon({ className: '', html: `<div class="bus-marker ${useDh ? 'deadhead' : ''}" id="bus-el-${route.id}-${busIndex}" style="background:${spec.color}">${useDh ? '회송 ' + escapeHtml(route.name) : escapeHtml(route.name)}</div>`, iconSize: [0, 0] });
+      const icon = L.divIcon({ className: '', html: `<div class="bus-marker ${useDh ? 'deadhead' : ''}" id="bus-el-${route.id}-${busIndex}" style="background:${spec.color};${isPending ? 'opacity:0;' : ''}">${useDh ? '회송 ' + escapeHtml(route.name) : escapeHtml(route.name)}</div>`, iconSize: [0, 0] });
       const marker = L.marker(initPos, { icon, zIndexOffset: 500 }).addTo(map);
       route.buses.push({
         busIndex,
-        state: useDh ? 'deadhead' : 'service',
+        state: isPending ? 'pending' : (useDh ? 'deadhead' : 'service'),
         idx: preset?.idx ?? 0,
         dir: preset?.dir ?? 1,
         distMoved: preset?.distMoved ?? 0,
@@ -665,14 +1096,14 @@
       try {
         const payload = {
           savedAt: Date.now(), center: map.getCenter(), zoom: map.getZoom(),
-          money, unlimitedMoney, totalPax, stopSeq, depotSeq, routeSeq,
+          money, unlimitedMoney, totalPax, stopSeq, depotSeq, routeSeq, gameDay, gameMinute,
           stops: stops.map(s => ({ id: s.id, name: s.name, lat: s.lat, lng: s.lng, waiting: s.waiting })),
           depots: depots.map(d => ({ id: d.id, name: d.name, lat: d.lat, lng: d.lng })),
           routes: routes.map(r => ({
             id: r.id, name: r.name, regionKey: r.regionKey, typeKey: r.typeKey,
             depotId: r.depotId, depotName: r.depotName, deadheadCoords: r.deadheadCoords,
             stopIds: r.stopIds, segmentCoords: r.segmentCoords, headwayMin: r.headwayMin,
-            autoDispatch: r.autoDispatch, dispatchTimer: r.dispatchTimer, revenue: r.revenue,
+            autoDispatch: r.autoDispatch, dispatchTimer: r.dispatchTimer, headwayTimer: r.headwayTimer || 0, nextDispatchMin: r.nextDispatchMin, revenue: r.revenue,
             buses: r.buses.map(b => ({ state: b.state, idx: b.idx, dir: b.dir, distMoved: b.distMoved, passengers: b.passengers }))
           }))
         };
@@ -689,6 +1120,7 @@
         clearMapEntities();
         money = data.money ?? 50000000; unlimitedMoney = !!data.unlimitedMoney; totalPax = data.totalPax ?? 0;
         stopSeq = data.stopSeq ?? 1; depotSeq = data.depotSeq ?? 1; routeSeq = data.routeSeq ?? 1;
+        gameDay = data.gameDay ?? 1; gameMinute = data.gameMinute ?? 300;
         const sb = document.getElementById('sandbox-btn');
         sb.classList.toggle('on', unlimitedMoney);
         sb.textContent = unlimitedMoney ? '∞ 무제한 ON' : '∞ 무제한';
@@ -700,7 +1132,7 @@
             depotId: r.depotId ?? null, depotName: r.depotName || '즉시 출고',
             deadheadCoords: r.deadheadCoords || null, stopIds: r.stopIds || [],
             segmentCoords: r.segmentCoords || [], headwayMin: r.headwayMin || 15,
-            autoDispatch: !!r.autoDispatch, dispatchTimer: r.dispatchTimer || 0, revenue: r.revenue || 0
+            autoDispatch: !!r.autoDispatch, dispatchTimer: r.dispatchTimer || 0, headwayTimer: r.headwayTimer || 0, nextDispatchMin: r.nextDispatchMin, revenue: r.revenue || 0
           });
           routes.push(route);
           (r.buses || []).forEach(b => spawnBus(route, b));
@@ -725,6 +1157,13 @@
     function tick(now) {
       const dt = Math.min((now - lastTime) / 1000, 0.1) * simSpeed;
       lastTime = now;
+      gameMinute += dt * GAME_MINUTES_PER_REAL_SEC;
+      if (gameMinute >= 1440) {
+        const extraDays = Math.floor(gameMinute / 1440);
+        gameDay += extraDays;
+        gameMinute %= 1440;
+      }
+      const nowAbsMin = (gameDay - 1) * 1440 + gameMinute;
       paxTimer += dt;
       if (paxTimer >= 2.0) {
         paxTimer = 0;
@@ -741,12 +1180,23 @@
       routes.forEach(route => {
         const spec = getSpec(route.regionKey, route.typeKey);
         const headwayFactor = Math.max(0.75, Math.min(1.35, 15 / (route.headwayMin || 15)));
-        const mps = ((spec.speed * 1000) / 3600) * headwayFactor;
+        const mps = ((spec.speed * 1000) / 3600) * headwayFactor * 0.5;
         if (route.autoDispatch && route.buses.length < 8) {
           route.dispatchTimer += dt;
           if (route.dispatchTimer >= (route.headwayMin || 15) * 1.2) { route.dispatchTimer = 0; addBusToRoute(route.id, true); }
         }
+        if (route.buses.some(b => b.state === 'pending')) {
+          const hw = getRouteHeadway(route);
+          if (typeof route.nextDispatchMin !== 'number') route.nextDispatchMin = nowAbsMin + hw;
+          if (nowAbsMin >= route.nextDispatchMin) {
+            releaseNextPendingBus(route);
+            route.nextDispatchMin = Math.max(route.nextDispatchMin + hw, nowAbsMin + hw);
+          }
+        } else {
+          route.nextDispatchMin = nowAbsMin + getRouteHeadway(route);
+        }
         route.buses.forEach(bus => {
+          if (bus.state === 'pending') return;
           if (bus.state === 'deadhead' && route.deadheadPath) {
             bus.distMoved += mps * 4 * dt;
             if (bus.distMoved >= route.deadheadPath.totalDist) {
@@ -791,13 +1241,106 @@
       const mEl = document.getElementById('money-display');
       mEl.textContent = unlimitedMoney ? '∞ (무제한)' : `${Math.floor(money / 10000).toLocaleString()}만 원`;
       mEl.classList.toggle('unlimited', unlimitedMoney);
-      document.getElementById('bus-count').textContent = routes.reduce((a, r) => a + r.buses.length, 0);
-      document.getElementById('depot-count').textContent = depots.length;
-      document.getElementById('pax-count').textContent = totalPax.toLocaleString();
+      const totalBuses = routes.reduce((a, r) => a + r.buses.length, 0);
+      const clockStr = formatGameClock();
+      const clkEl = document.getElementById('game-clock-display');
+      if (clkEl) clkEl.textContent = clockStr;
+      const mqMoney = document.getElementById('mq-money');
+      const mqStats = document.getElementById('mq-stats');
+      if (mqMoney) {
+        mqMoney.textContent = unlimitedMoney ? '∞ 무제한' : `${Math.floor(money / 10000).toLocaleString()}만 원`;
+        mqMoney.classList.toggle('unlimited', unlimitedMoney);
+      }
+      if (mqStats) mqStats.textContent = `D${gameDay} ${clockStr.slice(-5)} · 버스 ${totalBuses} · 승객 ${totalPax.toLocaleString()}`;
       routes.forEach(r => { const el = document.getElementById(`rev-${r.id}`); if (el) el.textContent = `${Math.floor(r.revenue / 10000).toLocaleString()}만 원`; });
     }
 
+
+    const openRouteEditors = new Set();
+    function toggleRouteEditor(routeId) {
+      if (openRouteEditors.has(routeId)) openRouteEditors.delete(routeId);
+      else openRouteEditors.add(routeId);
+      renderRouteList();
+    }
+
+    async function insertStopIntoRoute(routeId) {
+      const route = routes.find(r => r.id === routeId);
+      if (!route) return;
+      const posSel = document.getElementById(`ins-pos-${routeId}`);
+      const stopSel = document.getElementById(`ins-stop-${routeId}`);
+      if (!posSel || !stopSel) return;
+
+      const insertAfterIdx = Number(posSel.value); // 0이면 맨 앞, k면 k번째 정류장 뒤
+      const newStopId = Number(stopSel.value);
+      const newStop = stops.find(s => s.id === newStopId);
+      if (!newStop) return showToast('추가할 정류장을 선택하세요.');
+
+      const btn = document.getElementById(`ins-btn-${routeId}`);
+      if (btn) { btn.disabled = true; btn.textContent = '경로 계산...'; }
+
+      try {
+        const oldStopIds = [...route.stopIds];
+        const newStopIds = [
+          ...oldStopIds.slice(0, insertAfterIdx),
+          newStopId,
+          ...oldStopIds.slice(insertAfterIdx)
+        ];
+
+        const newSegCoords = [];
+        for (let i = 0; i < newStopIds.length - 1; i++) {
+          const a = stops.find(s => s.id === newStopIds[i]);
+          const b = stops.find(s => s.id === newStopIds[i + 1]);
+          // 기존 인접 구간이 그대로 유지되면 재사용
+          const prevA = oldStopIds[i];
+          const prevB = oldStopIds[i + 1];
+          if (i < insertAfterIdx - 1 && prevA === newStopIds[i] && prevB === newStopIds[i + 1] && route.segmentCoords[i]) {
+            newSegCoords.push(route.segmentCoords[i].slice());
+          } else if (i > insertAfterIdx && oldStopIds[i - 1] === newStopIds[i] && oldStopIds[i] === newStopIds[i + 1] && route.segmentCoords[i - 1]) {
+            newSegCoords.push(route.segmentCoords[i - 1].slice());
+          } else {
+            newSegCoords.push(await fetchRoadSegment(a, b));
+          }
+        }
+
+        // 출발 정류장이 바뀌었을 경우 회송 경로도 갱신
+        let deadheadCoords = route.deadheadCoords;
+        if (route.depotId && newStopIds[0] !== oldStopIds[0]) {
+          const depot = depots.find(d => d.id === route.depotId);
+          const firstStop = stops.find(s => s.id === newStopIds[0]);
+          if (depot && firstStop) deadheadCoords = await fetchRoadSegment(depot, firstStop);
+        }
+
+        map.removeLayer(route.polyline);
+        route.stopIds = newStopIds;
+        route.segmentCoords = newSegCoords;
+        route.deadheadCoords = deadheadCoords;
+        route.segments = newSegCoords.map(buildPathMetrics);
+        route.deadheadPath = deadheadCoords ? buildPathMetrics(deadheadCoords) : null;
+        route.polyline = L.polyline(newSegCoords.flat(), { color: getSpec(route.regionKey, route.typeKey).color, weight: 5, opacity: 0.9 }).addTo(map);
+
+        // 버스 위치 안전 보정
+        route.buses.forEach(bus => {
+          bus.distMoved = 0;
+          if (bus.state === 'service') {
+            bus.idx = Math.min(bus.idx, route.stopIds.length - 1);
+            if (bus.idx >= route.stopIds.length - 1) bus.dir = -1;
+            else if (bus.idx <= 0) bus.dir = 1;
+            const s = stops.find(x => x.id === route.stopIds[bus.idx]);
+            if (s) bus.marker.setLatLng([s.lat, s.lng]);
+          }
+        });
+
+        renderRouteList();
+        saveToStorage(false);
+        showToast(`${route.name}번 노선에 '${newStop.name}' 경유지가 추가되었습니다.`);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '추가'; }
+      }
+    }
+
     function renderRouteList() {
+      const mCount = document.getElementById('mtab-route-count');
+      if (mCount) mCount.textContent = routes.length;
       const c = document.getElementById('routes-container');
       if (!routes.length) return (c.innerHTML = '정류장을 이어 첫 노선을 개통해보세요.');
       c.innerHTML = routes.map(r => {
@@ -812,17 +1355,51 @@
           <div class="route-info">요금: ${spec.fare.toLocaleString()}원 · 출고: 🏢 ${escapeHtml(r.depotName)}<br/>정류장 ${r.stopIds.length}개 · ${km}km · ${r.buses.length}대<br/>수익: <strong id="rev-${r.id}" style="color:#4ade80;">${Math.floor(r.revenue/10000).toLocaleString()}만 원</strong></div>
           <div class="dispatch-row">
             <span>배차간격</span>
-            <input type="range" min="5" max="60" step="5" value="${r.headwayMin || 15}" oninput="setHeadway(${r.id}, this.value)" />
-            <span class="dispatch-val" id="hw-val-${r.id}">${r.headwayMin || 15}분</span>
+            <div class="dispatch-input-wrap">
+              <input
+                type="number"
+                inputmode="numeric"
+                min="1"
+                step="1"
+                class="dispatch-input"
+                id="hw-input-${r.id}"
+                value="${Math.max(1, parseInt(r.headwayMin || 15, 10))}"
+                oninput="setHeadway(${r.id}, this.value, false)"
+                onchange="setHeadway(${r.id}, this.value, true)"
+              />
+              <span class="dispatch-val">분</span>
+            </div>
           </div>
           <div class="route-actions">
             <button class="btn-add-bus" onclick="addBusToRoute(${r.id})">+ 증차 (${unlimitedMoney ? '무료' : (spec.cost/10000).toLocaleString() + '만'})</button>
             <button class="btn-auto-dispatch ${r.autoDispatch ? 'on' : ''}" onclick="toggleAutoDispatch(${r.id})">${r.autoDispatch ? '자동배차 ON' : '자동배차 OFF'}</button>
           </div>
+          <button class="btn-redispatch" onclick="redispatchAllBuses(${r.id})">🔄 ${r.buses.length}대 전체 재배차</button>
+          <div style="margin-top:6px;">
+            <button class="btn-edit-toggle ${openRouteEditors.has(r.id) ? 'active' : ''}" style="width:100%;" onclick="toggleRouteEditor(${r.id})">📍 경유지 추가 / 순서 보기</button>
+          </div>
+          ${openRouteEditors.has(r.id) ? `
+            <div class="route-edit-panel">
+              <div class="route-stop-chips" style="margin-bottom:6px;">
+                ${r.stopIds.map((sid, i) => `<span class="route-stop-chip">${i + 1}. ${escapeHtml(stops.find(s => s.id === sid)?.name || sid)}</span>`).join('')}
+              </div>
+              <div class="route-edit-row">
+                <select id="ins-pos-${r.id}">
+                  <option value="0">맨 앞(1번 전)</option>
+                  ${r.stopIds.map((sid, i) => `<option value="${i + 1}" ${i === r.stopIds.length - 1 ? 'selected' : ''}>${i + 1}번(${escapeHtml(stops.find(s => s.id === sid)?.name || sid)}) 뒤</option>`).join('')}
+                </select>
+                <select id="ins-stop-${r.id}">
+                  ${stops.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('')}
+                </select>
+                <button class="btn-insert-stop" id="ins-btn-${r.id}" onclick="insertStopIntoRoute(${r.id})">추가</button>
+              </div>
+            </div>
+          ` : ''}
         </div>`;
       }).join('');
     }
 
+    applyMobileLayout(true);
     if (!loadFromStorage(false)) seedDefaultMap();
     requestAnimationFrame(tick);
   </script>
